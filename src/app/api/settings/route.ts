@@ -1,0 +1,34 @@
+import { NextResponse } from "next/server";
+import { getAdmin } from "@/lib/auth";
+import { sqlClient } from "@/lib/db";
+export const dynamic = "force-dynamic";
+export async function GET() {
+  if (!await getAdmin()) return NextResponse.json({ error: "غير مصرح." }, { status: 401 });
+  try {
+    const items = await sqlClient()`SELECT id, channel, latest_version, minimum_version, mandatory, notes, rollout_percent, is_active, created_at, updated_at FROM public.platform_update_policies ORDER BY channel ASC, created_at DESC`;
+    return NextResponse.json({ items });
+  } catch {
+    return NextResponse.json({ error: "تعذر تحميل إعدادات التحديث." }, { status: 500 });
+  }
+}
+export async function PATCH(req: Request) {
+  if (!await getAdmin()) return NextResponse.json({ error: "غير مصرح." }, { status: 401 });
+  try {
+    const b = await req.json();
+    if (typeof b.id !== "string" || !["stable", "beta", "preview"].includes(b.channel) ||
+      typeof b.latest_version !== "string" || !/^\d+\.\d+\.\d+([+-][0-9A-Za-z.-]+)?$/.test(b.latest_version) ||
+      typeof b.minimum_version !== "string" || !/^\d+\.\d+\.\d+([+-][0-9A-Za-z.-]+)?$/.test(b.minimum_version) ||
+      typeof b.mandatory !== "boolean" || typeof b.is_active !== "boolean" ||
+      !Number.isInteger(b.rollout_percent) || b.rollout_percent < 0 || b.rollout_percent > 100 ||
+      (b.notes !== null && typeof b.notes !== "string")) {
+      return NextResponse.json({ error: "تحقق من قيم سياسة التحديث." }, { status: 400 });
+    }
+    const sql = sqlClient();
+    const rows = await sql`UPDATE public.platform_update_policies SET channel=${b.channel}, latest_version=${b.latest_version}, minimum_version=${b.minimum_version}, mandatory=${b.mandatory}, notes=${b.notes}, rollout_percent=${b.rollout_percent}, is_active=${b.is_active}, updated_at=NOW() WHERE id=${b.id} RETURNING id, channel, latest_version, minimum_version, mandatory, notes, rollout_percent, is_active, created_at, updated_at`;
+    if (!rows.length) return NextResponse.json({ error: "سياسة التحديث غير موجودة." }, { status: 404 });
+    await sql`INSERT INTO public.platform_admin_activity (actor_email, action, details) VALUES ('admin', 'update_policy', ${JSON.stringify({ policy_id: b.id, channel: b.channel, latest_version: b.latest_version })}::jsonb)`;
+    return NextResponse.json({ item: rows[0] });
+  } catch {
+    return NextResponse.json({ error: "تعذر حفظ إعدادات التحديث." }, { status: 500 });
+  }
+}
