@@ -74,3 +74,26 @@
   .activityDetails { display: grid; gap: 6px; border-top: 1px solid #f0f2f5; padding-top: 10px; font-size: 13px; }
   .activityDetails code { direction: ltr; text-align: left; white-space: pre-wrap; overflow-wrap: anywhere; color: #475467; font-size: 11px; }
 }
+
+
+/* Settings form layout: prevent native controls overflowing narrow screens */
+.panel, .panel * { box-sizing: border-box; }
+.panel label { min-width: 0; }
+.panel input:not([type="checkbox"]), .panel select, .panel textarea {
+  display: block; width: 100%; max-width: 100%; min-width: 0;
+  box-sizing: border-box; font: inherit; color: #263449;
+  border: 1px solid #e2e8f0; border-radius: 10px; padding: 11px 12px;
+  background: #fff;
+}
+.panel textarea { resize: vertical; line-height: 1.6; }
+.detailGrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.detailGrid label, .panel > label { display: grid; gap: 7px; color: #68778d; font-size: 13px; }
+.panel .featureItem { display: flex; flex-direction: row; align-items: center; justify-content: space-between; gap: 12px; margin: 12px 0; }
+.panel .featureItem input[type="checkbox"] { width: 20px; height: 20px; flex: 0 0 20px; }
+@media (max-width: 600px) {
+  .detailGrid { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .panel { min-width: 0; padding: 15px; }
+  .panel .primary { width: 100%; min-height: 44px; }
+  .panelHead { gap: 10px; flex-wrap: wrap; }
+  .panelHead h2 { overflow-wrap: anywhere; }
+}
