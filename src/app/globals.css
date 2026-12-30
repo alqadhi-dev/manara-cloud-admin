@@ -27,3 +27,34 @@
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
+
+
+/* Mobile layout correction: keep the navigation rail truly compact */
+@media (max-width: 760px) {
+  html, body { width: 100%; max-width: 100%; overflow-x: hidden; }
+  .appShell { width: 100%; max-width: 100%; min-width: 0; overflow-x: clip; }
+  .sidebar { width: 64px; min-width: 64px; max-width: 64px; flex: 0 0 64px; padding: 16px 7px; }
+  .brand { justify-content: center; padding: 0 0 18px; }
+  .brand > div:nth-child(2), .brand .collapse, .workspace, .sideLabel,
+  .sidebarBottom .secureBox, .profileInfo, .profile button { display: none !important; }
+  .sideLink { width: 100%; justify-content: center; gap: 0; padding: 12px 0; font-size: 0 !important; }
+  .sideLink > span { display: inline-block; width: auto; font-size: 18px; }
+  .sideLink i { display: none; }
+  .profile { justify-content: center; padding-top: 12px; }
+  .mainArea { width: calc(100% - 64px); min-width: 0; flex: 1 1 0; }
+  .topbar { min-width: 0; padding-inline: 12px; }
+  .crumb { min-width: 0; gap: 7px; }
+  .pageWrap { width: 100%; min-width: 0; padding-inline: 12px; }
+}
+@media (max-width: 420px) {
+  .sidebar { width: 54px; min-width: 54px; max-width: 54px; flex-basis: 54px; }
+  .mainArea { width: calc(100% - 54px); }
+  .topbar { padding-inline: 8px; }
+  .topActions { gap: 8px; }
+  .live { font-size: 9px; }
+  .pageWrap { padding-inline: 9px; }
+  .welcome h1 { font-size: 19px; }
+  .metricGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .metricCard { padding: 11px; min-height: 118px; }
+  .metricCard > strong { font-size: 22px; }
+}
