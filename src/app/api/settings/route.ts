@@ -2,6 +2,12 @@ import { NextResponse } from "next/server";
 import { getAdmin } from "@/lib/auth";
 import { sqlClient } from "@/lib/db";
 export const dynamic = "force-dynamic";
+function isVersionOrderValid(minimum: string, latest: string): boolean {
+  const a = minimum.split(/[+-]/, 1)[0].split(".").map(Number);
+  const b = latest.split(/[+-]/, 1)[0].split(".").map(Number);
+  for (let i = 0; i < 3; i++) { if (a[i] < b[i]) return true; if (a[i] > b[i]) return false; }
+  return true;
+}
 export async function GET() {
   if (!await getAdmin()) return NextResponse.json({ error: "غير مصرح." }, { status: 401 });
   try {
@@ -21,7 +27,8 @@ export async function PATCH(req: Request) {
       typeof b.minimum_version !== "string" || !/^\d+\.\d+\.\d+([+-][0-9A-Za-z.-]+)?$/.test(b.minimum_version) ||
       typeof b.mandatory !== "boolean" || typeof b.is_active !== "boolean" ||
       !Number.isInteger(b.rollout_percent) || b.rollout_percent < 0 || b.rollout_percent > 100 ||
-      (b.notes !== null && typeof b.notes !== "string")) {
+      (b.notes !== null && (typeof b.notes !== "string" || b.notes.length > 2000)) ||
+      !isVersionOrderValid(b.minimum_version, b.latest_version)) {
       return NextResponse.json({ error: "تحقق من قيم سياسة التحديث." }, { status: 400 });
     }
     const sql = sqlClient();
