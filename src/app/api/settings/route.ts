@@ -12,7 +12,8 @@ export async function GET() {
   }
 }
 export async function PATCH(req: Request) {
-  if (!await getAdmin()) return NextResponse.json({ error: "غير مصرح." }, { status: 401 });
+  const admin = await getAdmin();
+  if (!admin) return NextResponse.json({ error: "غير مصرح." }, { status: 401 });
   try {
     const b = await req.json();
     if (typeof b.id !== "string" || !["stable", "beta", "preview"].includes(b.channel) ||
@@ -26,7 +27,7 @@ export async function PATCH(req: Request) {
     const sql = sqlClient();
     const rows = await sql`UPDATE public.platform_update_policies SET channel=${b.channel}, latest_version=${b.latest_version}, minimum_version=${b.minimum_version}, mandatory=${b.mandatory}, notes=${b.notes}, rollout_percent=${b.rollout_percent}, is_active=${b.is_active}, updated_at=NOW() WHERE id=${b.id} RETURNING id, channel, latest_version, minimum_version, mandatory, notes, rollout_percent, is_active, created_at, updated_at`;
     if (!rows.length) return NextResponse.json({ error: "سياسة التحديث غير موجودة." }, { status: 404 });
-    await sql`INSERT INTO public.platform_admin_activity (actor_email, action, details) VALUES ('admin', 'update_policy', ${JSON.stringify({ policy_id: b.id, channel: b.channel, latest_version: b.latest_version })}::jsonb)`;
+    await sql`INSERT INTO public.platform_admin_activity (actor_email, action, details) VALUES (${admin.email}, 'update_policy', ${JSON.stringify({ policy_id: b.id, channel: b.channel, latest_version: b.latest_version })}::jsonb)`;
     return NextResponse.json({ item: rows[0] });
   } catch {
     return NextResponse.json({ error: "تعذر حفظ إعدادات التحديث." }, { status: 500 });
