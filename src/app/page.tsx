@@ -122,8 +122,8 @@ export default function Home() {
         <button className="sideLink activeLink" title="نظرة عامة"><span>▦</span> نظرة عامة <i /></button>
         <button className="sideLink" title="التطبيقات والتراخيص" onClick={() => document.getElementById("apps")?.scrollIntoView({ behavior: "smooth" })}><span>◫</span> التطبيقات والتراخيص</button>
         <div className="sideLabel second">الإدارة</div>
-        <button className="sideLink" onClick={() => setNotice("إعدادات المنصة ستكون ضمن المرحلة التالية.")}><span>⚙</span> إعدادات المنصة</button>
-        <button className="sideLink" onClick={() => setNotice("سجل النشاط سيضاف في المرحلة التالية.")}><span>◷</span> سجل النشاط</button>
+        <a className="sideLink" href="/settings" title="إعدادات المنصة"><span>⚙</span> إعدادات المنصة</a>
+        <a className="sideLink" href="/activity" title="سجل النشاط"><span>◷</span> سجل النشاط</a>
         <div className="sidebarBottom"><div className="secureBox"><span className="secureIcon">◈</span><div><b>بيئتك محمية</b><small>اتصال آمن بقاعدة البيانات</small></div><i /></div><div className="profile"><div className="avatar">A</div><div className="profileInfo"><b>مدير المنصة</b><small>{email || "Administrator"}</small></div><button title="تسجيل الخروج" aria-label="تسجيل الخروج" onClick={logout}>↪</button></div></div>
       </aside>
       <section className="mainArea">
