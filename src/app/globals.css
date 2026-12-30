@@ -58,3 +58,19 @@
   .metricCard { padding: 11px; min-height: 118px; }
   .metricCard > strong { font-size: 22px; }
 }
+
+
+/* Audit log mobile cards */
+.activityCards { display: none; }
+@media (max-width: 760px) {
+  .activityTable { display: none; }
+  .activityCards { display: grid; gap: 12px; width: 100%; }
+  .activityCard { min-width: 0; border: 1px solid #e8ebf0; border-radius: 16px; padding: 14px; background: #fff; display: grid; gap: 12px; }
+  .activityCardHead { display: flex; flex-wrap: wrap; align-items: start; justify-content: space-between; gap: 8px; color: #1d2939; }
+  .activityCardHead span { color: #8b95a3; font-size: 11px; }
+  .activityMeta { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: start; gap: 8px; border-top: 1px solid #f0f2f5; padding-top: 10px; font-size: 13px; }
+  .activityMeta span, .activityDetails > span { color: #8b95a3; }
+  .activityMeta b { max-width: 100%; overflow-wrap: anywhere; text-align: left; }
+  .activityDetails { display: grid; gap: 6px; border-top: 1px solid #f0f2f5; padding-top: 10px; font-size: 13px; }
+  .activityDetails code { direction: ltr; text-align: left; white-space: pre-wrap; overflow-wrap: anywhere; color: #475467; font-size: 11px; }
+}
