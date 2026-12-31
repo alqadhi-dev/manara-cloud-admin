@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getAdmin } from "@/lib/auth";
 import { sqlClient } from "@/lib/db";
+import { assertAdminSchema } from "@/lib/schema";
 export const dynamic = "force-dynamic";
 function isVersionOrderValid(minimum: string, latest: string): boolean {
   const a = minimum.split(/[+-]/, 1)[0].split(".").map(Number);
@@ -11,6 +12,8 @@ function isVersionOrderValid(minimum: string, latest: string): boolean {
 export async function GET() {
   if (!await getAdmin()) return NextResponse.json({ error: "غير مصرح." }, { status: 401 });
   try {
+    await assertAdminSchema("platform_update_policies");
+    await assertAdminSchema("platform_admin_activity");
     const items = await sqlClient()`SELECT id, channel, latest_version, minimum_version, mandatory, notes, rollout_percent, is_active, created_at, updated_at FROM public.platform_update_policies ORDER BY channel ASC, created_at DESC`;
     return NextResponse.json({ items }, { headers: { "Cache-Control": "no-store" } });
   } catch {
@@ -21,6 +24,8 @@ export async function PATCH(req: Request) {
   const admin = await getAdmin();
   if (!admin) return NextResponse.json({ error: "غير مصرح." }, { status: 401 });
   try {
+    await assertAdminSchema("platform_update_policies");
+    await assertAdminSchema("platform_admin_activity");
     const b = await req.json();
     if (typeof b.id !== "string" || !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(b.id) || !["stable", "beta", "preview"].includes(b.channel) ||
       typeof b.latest_version !== "string" || !/^\d+\.\d+\.\d+([+-][0-9A-Za-z.-]+)?$/.test(b.latest_version) ||
