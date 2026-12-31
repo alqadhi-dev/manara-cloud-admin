@@ -453,3 +453,25 @@ tbody tr { transition:background .15s ease; }
   .appShell { padding-bottom: calc(76px + env(safe-area-inset-bottom)) !important; }
 }
 @media (max-width: 380px) { .mobileNavLink { min-height: 56px !important; font-size: 9px !important; } .mobileNavLink > span:first-child { font-size: 18px !important; } }
+
+/* Applications: keep the original data table on mobile; scroll horizontally instead of cards */
+@media (max-width: 760px) {
+  .applicationsPage .applicationCards { display: none !important; }
+  .applicationsPage .applicationsTable { display: table !important; width: max-content !important; min-width: 920px !important; }
+  .applicationsPage .tableScroll {
+    display: block !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    overflow-x: auto !important;
+    overflow-y: visible !important;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-inline: contain;
+  }
+  .applicationsPage .applicationsTable th,
+  .applicationsPage .applicationsTable td { white-space: nowrap; }
+  .applicationsPage .applicationsTable .clientCell { min-width: 190px; }
+}
+@media (min-width: 761px) {
+  .applicationsPage .applicationCards { display: none !important; }
+  .applicationsPage .applicationsTable { display: table !important; }
+}
