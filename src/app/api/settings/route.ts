@@ -16,7 +16,8 @@ export async function GET() {
     await assertAdminSchema("platform_admin_activity");
     const items = await sqlClient()`SELECT id, channel, latest_version, minimum_version, mandatory, notes, rollout_percent, is_active, created_at, updated_at FROM public.platform_update_policies ORDER BY channel ASC, created_at DESC`;
     return NextResponse.json({ items }, { headers: { "Cache-Control": "no-store" } });
-  } catch {
+  } catch (error) {
+    if (error instanceof Error && error.message.startsWith("SCHEMA_MISMATCH:")) return NextResponse.json({ error: "تغيّر مخطط قاعدة البيانات؛ تم إيقاف قراءة السياسات مؤقتًا لحماية البيانات.", code: "SCHEMA_MISMATCH" }, { status: 503 });
     return NextResponse.json({ error: "تعذر تحميل إعدادات التحديث." }, { status: 500 });
   }
 }
@@ -40,7 +41,8 @@ export async function PATCH(req: Request) {
     const rows = await sql`WITH updated AS (UPDATE public.platform_update_policies SET channel=${b.channel}, latest_version=${b.latest_version}, minimum_version=${b.minimum_version}, mandatory=${b.mandatory}, notes=${b.notes}, rollout_percent=${b.rollout_percent}, is_active=${b.is_active}, updated_at=NOW() WHERE id=${b.id} RETURNING id, channel, latest_version, minimum_version, mandatory, notes, rollout_percent, is_active, created_at, updated_at), logged AS (INSERT INTO public.platform_admin_activity (actor_email, action, details) SELECT ${admin.email}, 'update_policy', ${JSON.stringify({ policy_id: b.id, channel: b.channel, latest_version: b.latest_version })}::jsonb FROM updated RETURNING id) SELECT updated.* FROM updated`;
     if (!rows.length) return NextResponse.json({ error: "سياسة التحديث غير موجودة." }, { status: 404 });
     return NextResponse.json({ item: rows[0] }, { headers: { "Cache-Control": "no-store" } });
-  } catch {
+  } catch (error) {
+    if (error instanceof Error && error.message.startsWith("SCHEMA_MISMATCH:")) return NextResponse.json({ error: "تغيّر مخطط قاعدة البيانات؛ تم إيقاف الحفظ مؤقتًا لحماية البيانات.", code: "SCHEMA_MISMATCH" }, { status: 503 });
     return NextResponse.json({ error: "تعذر حفظ إعدادات التحديث." }, { status: 500 });
   }
 }
