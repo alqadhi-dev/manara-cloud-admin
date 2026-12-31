@@ -12,8 +12,9 @@ export async function GET() {
 
   try {
     await assertAdminSchema("platform_usage_logs");
+    await assertAdminSchema("platform_app_instances");
     const sql = sqlClient();
-    const [totals, daily, types, clients] = await Promise.all([
+    const [totals, daily, types, clients, instanceActivity] = await Promise.all([
       sql`SELECT COUNT(*)::int AS total_events,
         COUNT(DISTINCT instance_id)::int AS active_applications,
         COUNT(*) FILTER (WHERE occurred_at >= date_trunc('day', now()))::int AS today_events,
@@ -35,12 +36,20 @@ export async function GET() {
         WHERE l.occurred_at >= now() - interval '30 days'
         GROUP BY l.instance_id, i.tenant_name
         ORDER BY events DESC LIMIT 10`,
+      sql`SELECT
+        COUNT(*) FILTER (WHERE last_seen_at >= now() - interval '24 hours')::int AS seen_24h,
+        COUNT(*) FILTER (WHERE last_seen_at >= now() - interval '7 days')::int AS seen_7d,
+        COUNT(*) FILTER (WHERE last_seen_at >= now() - interval '30 days')::int AS seen_30d,
+        COUNT(*) FILTER (WHERE last_seen_at IS NOT NULL)::int AS ever_seen,
+        MAX(last_seen_at) AS latest_seen_at
+        FROM public.platform_app_instances`,
     ]);
     return NextResponse.json({
       totals: totals[0],
       daily,
       event_types: types,
       top_applications: clients,
+      instance_activity: instanceActivity[0],
     }, { headers: { "Cache-Control": "no-store, max-age=0" } });
   } catch (error) {
     const message = error instanceof Error ? error.message : "";
