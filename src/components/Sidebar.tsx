@@ -20,7 +20,15 @@ const adminLinks = [
 export default function Sidebar({ activePath, email, onLogout }: SidebarProps) {
   const renderLink = (item: (typeof primaryLinks)[number] | (typeof adminLinks)[number]) => {
     const active = activePath === item.href;
-    return (
+    const mobileLinks = [
+    { href: "/", label: "الرئيسية", fullLabel: "نظرة عامة", icon: "▦" },
+    { href: "/applications", label: "التراخيص", fullLabel: "التطبيقات والتراخيص", icon: "◫" },
+    { href: "/usage", label: "الاستخدام", fullLabel: "استخدام العملاء", icon: "◉" },
+    { href: "/settings", label: "الإعدادات", fullLabel: "إعدادات المنصة", icon: "⚙" },
+    { href: "/activity", label: "النشاط", fullLabel: "سجل النشاط", icon: "◷" },
+  ] as const;
+
+  return (
       <a
         key={item.href}
         className={`sideLink${active ? " activeLink" : ""}`}
@@ -42,6 +50,16 @@ export default function Sidebar({ activePath, email, onLogout }: SidebarProps) {
         <div className="logoMark">M</div>
         <div><b>MANARA</b><small>CLOUD PLATFORM</small></div>
       </a>
+      <nav className="mobileBottomNav" aria-label="التنقل السريع">
+        {mobileLinks.map((item) => {
+          const active = activePath === item.href;
+          return (
+            <a key={item.href} className={`mobileNavLink${active ? " activeLink" : ""}`} href={item.href} aria-label={item.fullLabel} aria-current={active ? "page" : undefined} title={item.fullLabel}>
+              <span aria-hidden="true">{item.icon}</span><span>{item.label}</span>
+            </a>
+          );
+        })}
+      </nav>
       <div className="workspace">
         <div className="workspaceIcon">M</div>
         <div><small>مساحة العمل</small><b>Manara Workspace</b></div>
