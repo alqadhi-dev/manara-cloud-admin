@@ -171,8 +171,8 @@ export default function Home() {
         <div className="brand"><div className="logoMark">M</div><div><b>MANARA</b><small>CLOUD PLATFORM</small></div><span className="collapse">‹</span></div>
         <div className="workspace"><div className="workspaceIcon">M</div><div><small>مساحة العمل</small><b>Manara Workspace</b></div><span>⌄</span></div>
         <div className="sideLabel">القائمة الرئيسية</div>
-        <a className="sideLink activeLink" href="/" title="نظرة عامة"><span>▦</span> نظرة عامة <i /></a>
-        <a className="sideLink" href="/applications" title="التطبيقات والتراخيص"><span>◫</span> التطبيقات والتراخيص</a><a className="sideLink" href="/usage" title="استخدام العملاء" aria-label="استخدام العملاء"><span aria-hidden="true">◉</span>استخدام العملاء</a>
+        <a className="sideLink activeLink" href="/" title="نظرة عامة" aria-label="نظرة عامة" aria-current="page"><span>▦</span> نظرة عامة <i /></a>
+        <a className="sideLink" href="/applications" title="التطبيقات والتراخيص" aria-label="التطبيقات والتراخيص"><span aria-hidden="true">◫</span> التطبيقات والتراخيص</a><a className="sideLink" href="/usage" title="استخدام العملاء" aria-label="استخدام العملاء"><span aria-hidden="true">◉</span>استخدام العملاء</a>
         <div className="sideLabel second">الإدارة</div>
         <a className="sideLink" href="/settings" title="إعدادات المنصة"><span>⚙</span> إعدادات المنصة</a>
         <a className="sideLink" href="/activity" title="سجل النشاط"><span>◷</span> سجل النشاط</a>

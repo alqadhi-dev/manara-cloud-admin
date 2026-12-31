@@ -398,3 +398,13 @@ tbody tr { transition:background .15s ease; }
   .activityTable { display: block; }
   .activityCards { display: none !important; }
 }
+
+
+/* Navigation consistency and keyboard accessibility */
+.sideLink[aria-current="page"] { position: relative; }
+.sideLink[aria-current="page"]::after { content: ""; position: absolute; inset-inline-start: 8px; width: 3px; height: 18px; border-radius: 4px; background: #91a8ff; }
+.sideLink:focus-visible { outline: 3px solid #91a8ff; outline-offset: 2px; }
+@media (max-width: 760px) {
+  .sidebar > .sideLink[aria-current="page"]::after { inset-inline-start: auto; inset-inline-end: 7px; top: 7px; width: 6px; height: 6px; border-radius: 50%; }
+  .sidebar > .sideLink { min-height: 56px; }
+}
