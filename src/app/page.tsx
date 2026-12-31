@@ -28,6 +28,7 @@ export default function Home() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [authenticated, setAuthenticated] = useState(false);
+  const [authChecking, setAuthChecking] = useState(true);
   const [showPassword, setShowPassword] = useState(false);
   const [items, setItems] = useState<Instance[]>([]);
   const [stats, setStats] = useState<Stats>(emptyStats);
@@ -49,6 +50,24 @@ export default function Home() {
     } catch (e) { setError(e instanceof Error ? e.message : "تعذر تحميل البيانات"); }
     finally { setBusy(false); }
   }, [query, status]);
+
+  useEffect(() => {
+    let active = true;
+    fetch("/api/auth/session", { cache: "no-store", credentials: "same-origin" })
+      .then(async response => {
+        if (!active) return;
+        if (response.ok) {
+          const data = await response.json();
+          if (active && data.authenticated) {
+            setEmail(data.email || "");
+            setAuthenticated(true);
+          }
+        }
+      })
+      .catch(() => {})
+      .finally(() => { if (active) setAuthChecking(false); });
+    return () => { active = false; };
+  }, []);
 
   useEffect(() => { if (authenticated) void refresh(); }, [authenticated, status, refresh]);
 
@@ -96,6 +115,16 @@ export default function Home() {
     { label: "موقوفة", value: stats.suspended, cls: "barRed" },
     { label: "منتهية", value: stats.expired, cls: "barGray" },
   ], [stats]);
+
+  if (authChecking) return (
+    <main className="authPage" aria-busy="true">
+      <section className="authCard sessionChecking">
+        <div className="authBrand"><div className="logoMark">M</div><div><b>MANARA</b><small>CLOUD PLATFORM</small></div></div>
+        <div className="sessionSpinner" aria-hidden="true" />
+        <p role="status">جارٍ التحقق من جلسة الإدارة…</p>
+      </section>
+    </main>
+  );
 
   if (!authenticated) return (
     <main className="authPage">
