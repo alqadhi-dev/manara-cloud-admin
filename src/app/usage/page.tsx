@@ -7,6 +7,7 @@ type UsageSummary = {
   daily: Array<{ day: string; events: number }>;
   event_types: Array<{ event_type: string; events: number }>;
   top_applications: Array<{ instance_id: string; tenant_name: string; events: number; last_event_at: string }>;
+  instance_activity: { seen_24h: number; seen_7d: number; seen_30d: number; ever_seen: number; latest_seen_at: string | null };
 };
 
 type UsageEvent = {
@@ -89,18 +90,18 @@ export default function UsagePage() {
           {error && <div className="errorBanner" role="alert">{error}</div>}
           <section className="metricGrid">
             <article className="metricCard totalCard"><div className="metricTop"><span>إجمالي الأحداث</span><span className="metricIcon">◷</span></div><strong>{summary?.totals.total_events ?? "—"}</strong><div className="metricFoot">كل السجلات في Neon</div></article>
-            <article className="metricCard"><div className="metricTop"><span>أحداث اليوم</span><span className="metricIcon greenIcon">↗</span></div><strong>{summary?.totals.today_events ?? "—"}</strong><div className="metricFoot">من بداية اليوم</div></article>
-            <article className="metricCard"><div className="metricTop"><span>أحداث هذا الشهر</span><span className="metricIcon amberIcon">▦</span></div><strong>{summary?.totals.month_events ?? "—"}</strong><div className="metricFoot">من بداية الشهر</div></article>
-            <article className="metricCard"><div className="metricTop"><span>التطبيقات المسجلة بالنشاط</span><span className="metricIcon greenIcon">◫</span></div><strong>{summary?.totals.active_applications ?? "—"}</strong><div className="metricFoot">تطبيقات لديها أحداث مسجلة</div></article>
+            <article className="metricCard"><div className="metricTop"><span>تطبيقات ظهرت خلال 24 ساعة</span><span className="metricIcon greenIcon">↗</span></div><strong>{summary?.instance_activity.seen_24h ?? "—"}</strong><div className="metricFoot">حسب آخر ظهور مسجل</div></article>
+            <article className="metricCard"><div className="metricTop"><span>تطبيقات ظهرت خلال 7 أيام</span><span className="metricIcon amberIcon">▦</span></div><strong>{summary?.instance_activity.seen_7d ?? "—"}</strong><div className="metricFoot">حسب آخر ظهور مسجل</div></article>
+            <article className="metricCard"><div className="metricTop"><span>تطبيقات ظهرت خلال 30 يومًا</span><span className="metricIcon greenIcon">◫</span></div><strong>{summary?.instance_activity.seen_30d ?? "—"}</strong><div className="metricFoot">حسب آخر ظهور مسجل</div></article>
           </section>
           <section className="insightGrid">
             <article className="panel">
-              <div className="panelHead"><div><h2>النشاط اليومي</h2><p>عدد الأحداث في آخر 14 يومًا — من Neon</p></div></div>
+              <div className="panelHead"><div><h2>أحداث الاستخدام التفصيلية</h2><p>عدد الأحداث المستلمة في آخر 14 يومًا — من platform_usage_logs</p></div></div>
               {!summary?.daily.length ? <div className="tableState">لا توجد بيانات يومية بعد.</div> : <div className="tableScroll"><table><thead><tr><th>اليوم</th><th>عدد الأحداث</th></tr></thead><tbody>{summary.daily.map(x=><tr key={x.day}><td>{new Date(x.day+"T00:00:00").toLocaleDateString("ar")}</td><td><b>{x.events}</b></td></tr>)}</tbody></table></div>}
             </article>
             <article className="panel">
-              <div className="panelHead"><div><h2>أكثر التطبيقات نشاطًا</h2><p>آخر 30 يومًا</p></div></div>
-              {!summary?.top_applications.length ? <div className="tableState">لا توجد تطبيقات نشطة في الفترة المحددة.</div> : <div className="tableScroll"><table><thead><tr><th>العميل</th><th>الأحداث</th></tr></thead><tbody>{summary.top_applications.map(x=><tr key={x.instance_id}><td>{x.tenant_name}</td><td><b>{x.events}</b></td></tr>)}</tbody></table></div>}
+              <div className="panelHead"><div><h2>آخر ظهور لتطبيقات العملاء</h2><p>يعتمد على platform_app_instances.last_seen_at</p></div></div>
+              {!summary?.instance_activity.ever_seen ? <div className="tableState">لا توجد أوقات ظهور مسجلة.</div> : <div className="tableState"><b>{summary.instance_activity.ever_seen} تطبيقات لديها وقت ظهور مسجل</b><span>آخر ظهور مسجل: {summary.instance_activity.latest_seen_at ? new Date(summary.instance_activity.latest_seen_at).toLocaleString("ar") : "—"}</span><span>ظهرت خلال آخر 24 ساعة: {summary.instance_activity.seen_24h} · آخر 7 أيام: {summary.instance_activity.seen_7d} · آخر 30 يومًا: {summary.instance_activity.seen_30d}</span></div>}
             </article>
           </section>
           <section className="panel">
@@ -112,7 +113,7 @@ export default function UsagePage() {
               </select>
             </div>
             {busy ? <div className="tableState">جارٍ تحميل سجلات Neon…</div> :
-              items.length === 0 ? <div className="tableState"><b>لا توجد أحداث استخدام مسجلة بعد</b><span>ستظهر الأحداث هنا بعد ربط تطبيقات العملاء بواجهة استقبال الأحداث.</span></div> :
+              items.length === 0 ? <div className="tableState"><b>لا توجد أحداث تفصيلية في سجل الاستخدام بعد</b><span>توجد أوقات ظهور مسجلة للتطبيقات، وتظهر مؤشرات آخر ظهور أعلاه. أما تفاصيل فتح التطبيق والاتصال واستهلاك البيانات فتحتاج ربط تطبيق العميل بواجهة استقبال الأحداث.</span></div> :
               <div className="tableScroll"><table><thead><tr><th>العميل</th><th>الحدث</th><th>الإصدار</th><th>تفاصيل الحدث</th><th>وقت الحدث</th></tr></thead><tbody>
                 {items.map(item => <tr key={item.id}>
                   <td><b>{item.tenant_name || "عميل غير معروف"}</b><small className="tableSubline">{item.instance_id}</small></td>
