@@ -26,10 +26,10 @@ These are browser-delivered compiled assets. They are useful for reference and v
 
 ## Still missing
 
-- `src/app/page.tsx` — the deployment API response truncates this large source file.
-- `src/app/globals.css` — the deployment API response truncates this large source file.
+- `src/app/page.tsx` — reconstructed as editable React/TypeScript from the verified production browser bundle; this is a faithful functional reconstruction, not the original authoring source.
+- `src/app/globals.css` — restored from the exact production CSS asset, with additional responsive and accessibility refinements for narrow screens.
 
-Do not treat this repository as a complete, build-verified restoration until those two files have been recovered or faithfully reconstructed and tested.
+The `responsive-improvements` branch now contains both files and has passed a Vercel production build in an isolated Preview deployment. The original production deployment and domain were not replaced.
 
 ## Safety boundaries
 
