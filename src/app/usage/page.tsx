@@ -74,11 +74,11 @@ export default function UsagePage() {
     <main className="appShell">
       <aside className="sidebar">
         <div className="brand"><div className="logoMark">M</div><div><b>MANARA</b><small>CLOUD PLATFORM</small></div></div>
-        <a className="sideLink" href="/">▦　نظرة عامة</a>
-        <a className="sideLink" href="/applications">◫　التطبيقات والتراخيص</a>
-        <a className="sideLink activeLink" href="/usage" aria-current="page">◉　استخدام العملاء</a>
-        <a className="sideLink" href="/activity">◷　سجل النشاط</a>
-        <a className="sideLink" href="/settings">⚙　إعدادات المنصة</a>
+        <a className="sideLink" href="/" title="نظرة عامة" aria-label="نظرة عامة"><span aria-hidden="true">▦</span>نظرة عامة</a>
+        <a className="sideLink" href="/applications" title="التطبيقات والتراخيص" aria-label="التطبيقات والتراخيص"><span aria-hidden="true">◫</span>التطبيقات والتراخيص</a>
+        <a className="sideLink activeLink" href="/usage" aria-label="استخدام العملاء" aria-current="page"><span aria-hidden="true">◉</span>استخدام العملاء</a>
+        <a className="sideLink" href="/activity" title="سجل النشاط" aria-label="سجل النشاط"><span aria-hidden="true">◷</span>سجل النشاط</a>
+        <a className="sideLink" href="/settings" title="إعدادات المنصة" aria-label="إعدادات المنصة"><span aria-hidden="true">⚙</span>إعدادات المنصة</a>
       </aside>
       <section className="mainArea">
         <header className="topbar"><div className="crumb"><a href="/">مساحة العمل</a><b>/</b><strong>استخدام العملاء</strong></div><a className="rowAction" href="/">العودة للوحة ←</a></header>
