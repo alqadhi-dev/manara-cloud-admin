@@ -28,6 +28,13 @@ export default function Sidebar({ activePath, email, onLogout }: SidebarProps) {
     { href: "/activity", label: "النشاط", fullLabel: "سجل النشاط", icon: "◷" },
   ] as const;
 
+  const mobileLinks = [
+    { href: "/", label: "الرئيسية", fullLabel: "نظرة عامة", icon: "▦" },
+    { href: "/applications", label: "التراخيص", fullLabel: "التطبيقات والتراخيص", icon: "◫" },
+    { href: "/usage", label: "الاستخدام", fullLabel: "استخدام العملاء", icon: "◉" },
+    { href: "/settings", label: "الإعدادات", fullLabel: "إعدادات المنصة", icon: "⚙" },
+    { href: "/activity", label: "النشاط", fullLabel: "سجل النشاط", icon: "◷" },
+  ] as const;
   return (
       <a
         key={item.href}
