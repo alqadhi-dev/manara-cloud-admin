@@ -1,13 +1,7 @@
 import { sqlClient } from "@/lib/db";
-
-const contracts: Record<string, string[]> = {
-  platform_update_policies: ["id","channel","latest_version","minimum_version","mandatory","notes","rollout_percent","is_active","created_at","updated_at"],
-  platform_admin_activity: ["id","actor_email","action","target_instance_id","target_tenant_name","details","created_at"],
-};
-
-export async function assertAdminSchema(table: keyof typeof contracts) {
-  const rows = await sqlClient()`SELECT column_name FROM information_schema.columns WHERE table_schema='public' AND table_name=${table}`;
-  const found = new Set(rows.map((r: any) => String(r.column_name)));
-  const missing = contracts[table].filter(column => !found.has(column));
-  if (missing.length) throw new Error(`SCHEMA_MISMATCH:${table}:${missing.join(",")}`);
+import { ADMIN_SCHEMA_CONTRACT, compareTableSchema } from "@/lib/schema-contract";
+export async function assertAdminSchema(table: keyof typeof ADMIN_SCHEMA_CONTRACT) {
+ const rows = await sqlClient()`SELECT column_name,data_type,is_nullable FROM information_schema.columns WHERE table_schema='public' AND table_name=${table}`;
+ const diff = compareTableSchema(table, rows as Array<{column_name:string;data_type:string;is_nullable:string}>);
+ if(diff.missing.length||diff.incompatible.length){const details=[...diff.missing.map(c=>`missing:${c}`),...diff.incompatible.map(c=>`incompatible:${c.column}`)].join(",");throw new Error(`SCHEMA_MISMATCH:${table}:${details}`)}
 }
