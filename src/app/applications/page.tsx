@@ -69,7 +69,7 @@ export default function ApplicationsPage(){
    <div className="workspace"><div className="workspaceIcon">M</div><div><small>مساحة العمل</small><b>Manara Workspace</b></div></div>
    <div className="sideLabel">القائمة الرئيسية</div>
    <a className="sideLink" href="/"><span>▦</span> نظرة عامة</a>
-   <a className="sideLink activeLink" href="/applications"><span>◫</span> التطبيقات والتراخيص</a>
+   <a className="sideLink activeLink" href="/applications"><span>◫</span> التطبيقات والتراخيص</a><a className="sideLink" href="/usage">◉　استخدام العملاء</a>
    <div className="sideLabel second">الإدارة</div>
    <a className="sideLink" href="/settings"><span>⚙</span> إعدادات المنصة</a>
    <a className="sideLink" href="/activity"><span>◷</span> سجل النشاط</a>
