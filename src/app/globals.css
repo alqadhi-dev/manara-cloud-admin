@@ -332,3 +332,69 @@ tbody tr { transition:background .15s ease; }
  .applicationsPage .tableToolbar { position:relative; }
  .applicationsPage .tableFoot { align-items:flex-start; flex-direction:column; gap:6px; }
 }
+
+
+/* Mobile UX pass: usable navigation, cards instead of wide tables, and touch-friendly controls */
+@media (max-width: 760px) {
+  .appShell { padding-bottom: calc(76px + env(safe-area-inset-bottom)); }
+  .sidebar { justify-content: space-between; gap: 2px; padding-inline: 5px; }
+  .sidebar > .sideLink {
+    min-width: 0; min-height: 56px; padding: 7px 1px;
+    font-size: clamp(8px, 2.25vw, 10px) !important;
+    white-space: normal; text-align: center; overflow-wrap: anywhere;
+  }
+  .sidebar > .sideLink > span { font-size: 19px; }
+  .topbar { min-height: 56px; }
+  .crumb { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .pageWrap { padding-inline: 12px; }
+  .welcome { gap: 10px; }
+  .welcome > div { min-width: 0; }
+  .refreshBtn { width: 100%; justify-content: center; min-height: 44px; }
+  .metricGrid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .metricCard { min-height: 120px; }
+  .metricTop { align-items: flex-start; }
+  .metricTop > span:first-child { min-width: 0; overflow-wrap: anywhere; }
+  .panelHead { flex-wrap: wrap; }
+  .panelHead > select { width: 100%; min-height: 42px; }
+  .tableScroll { border-radius: 9px; }
+  .tableScroll table { min-width: 680px; }
+  .applicationsPage .tableScroll { overflow: visible !important; }
+  .applicationsPage .applicationsTable { display: none !important; }
+  .applicationsPage .applicationCards {
+    display: grid !important; grid-template-columns: minmax(0,1fr);
+    gap: 10px; padding: 10px;
+  }
+  .applicationCard { min-width: 0; padding: 13px; }
+  .applicationCardHead { align-items: flex-start; }
+  .applicationCardHead .clientCell { flex: 1 1 auto; }
+  .applicationCardHead .statusPill { max-width: 45%; white-space: normal; }
+  .applicationMeta { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; }
+  .applicationMeta > div { min-width: 0; }
+  .applicationManage { min-height: 46px; }
+  .activityTable { display: none !important; }
+  .activityCards { display: grid !important; grid-template-columns: minmax(0,1fr); gap: 10px; }
+  .activityCard { min-width: 0; padding: 13px; border: 1px solid var(--line); border-radius: 12px; background: #fff; }
+  .activityCardHead { align-items: flex-start; flex-direction: column; gap: 6px; }
+  .activityCardHead span,.activityMeta b,.activityDetails code { overflow-wrap: anywhere; }
+  .activityMeta { display: grid; grid-template-columns: minmax(0,1fr); gap: 4px; padding-top: 10px; }
+  .activityDetails { min-width: 0; }
+  .activityDetails code { display: block; white-space: pre-wrap; word-break: break-word; }
+  .detailDrawer { border-radius: 18px 18px 0 0; }
+  .drawerActions { gap: 8px; }
+  .drawerActions > button { flex: 1 1 0; }
+  .settingsPage .detailGrid { grid-template-columns: minmax(0,1fr); }
+  .footer { padding-bottom: 6px; }
+}
+@media (max-width: 390px) {
+  .sidebar > .sideLink { font-size: 8px !important; letter-spacing: -.15px; }
+  .metricGrid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .metricCard { padding: 9px; }
+  .applicationMeta { grid-template-columns: minmax(0,1fr); }
+  .panel { padding: 12px; }
+}
+@media (min-width: 761px) {
+  .applicationsPage .applicationCards { display: none !important; }
+  .applicationsPage .applicationsTable { display: table !important; }
+  .activityTable { display: block; }
+  .activityCards { display: none !important; }
+}
