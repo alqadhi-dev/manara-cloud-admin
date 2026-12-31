@@ -1,5 +1,7 @@
 "use client";
 
+
+import Sidebar from "../components/Sidebar";
 import { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
 
 type Status = "active" | "pending" | "suspended" | "expired";
@@ -167,17 +169,7 @@ export default function Home() {
 
   return (
     <main className="appShell">
-      <aside className="sidebar">
-        <div className="brand"><div className="logoMark">M</div><div><b>MANARA</b><small>CLOUD PLATFORM</small></div><span className="collapse">‹</span></div>
-        <div className="workspace"><div className="workspaceIcon">M</div><div><small>مساحة العمل</small><b>Manara Workspace</b></div><span>⌄</span></div>
-        <div className="sideLabel">القائمة الرئيسية</div>
-        <a className="sideLink activeLink" href="/" title="نظرة عامة" aria-label="نظرة عامة" aria-current="page"><span>▦</span> نظرة عامة <i /></a>
-        <a className="sideLink" href="/applications" title="التطبيقات والتراخيص" aria-label="التطبيقات والتراخيص"><span aria-hidden="true">◫</span> التطبيقات والتراخيص</a><a className="sideLink" href="/usage" title="استخدام العملاء" aria-label="استخدام العملاء"><span aria-hidden="true">◉</span>استخدام العملاء</a>
-        <div className="sideLabel second">الإدارة</div>
-        <a className="sideLink" href="/settings" title="إعدادات المنصة"><span>⚙</span> إعدادات المنصة</a>
-        <a className="sideLink" href="/activity" title="سجل النشاط"><span>◷</span> سجل النشاط</a>
-        <div className="sidebarBottom"><div className="secureBox"><span className="secureIcon">◈</span><div><b>بيئتك محمية</b><small>اتصال آمن بقاعدة البيانات</small></div><i /></div><div className="profile"><div className="avatar">A</div><div className="profileInfo"><b>مدير المنصة</b><small>{email || "Administrator"}</small></div><button title="تسجيل الخروج" aria-label="تسجيل الخروج" onClick={logout}>↪</button></div></div>
-      </aside>
+      <Sidebar activePath="/" email={email} onLogout={logout} />
       <section className="mainArea">
         <header className="topbar"><div className="crumb"><span>مساحة العمل</span><b>/</b><strong>نظرة عامة</strong></div><div className="topActions"><span className="live"><i /> النظام يعمل</span><button className="iconButton" title="تحديث" aria-label="تحديث البيانات" onClick={() => void refresh()}>↻</button><div className="topAvatar">A</div></div></header>
         <div className="pageWrap">
