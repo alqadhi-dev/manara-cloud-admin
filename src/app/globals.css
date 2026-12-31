@@ -97,3 +97,27 @@
   .panelHead { gap: 10px; flex-wrap: wrap; }
   .panelHead h2 { overflow-wrap: anywhere; }
 }
+
+
+/* Session restoration and persistent navigation rail */
+.sessionChecking { display: grid; justify-items: center; gap: 16px; min-height: 220px; }
+.sessionChecking p { color: #7f8da2; font-size: 13px; margin: 0; }
+.sessionSpinner { width: 30px; height: 30px; border: 3px solid #e8edf7; border-top-color: #5574df; border-radius: 50%; animation: manara-spin .8s linear infinite; }
+@keyframes manara-spin { to { transform: rotate(360deg); } }
+.sidebar { align-self: flex-start; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: #ffffff24 transparent; }
+.sidebar::-webkit-scrollbar { width: 4px; }
+.sidebar::-webkit-scrollbar-thumb { background: #ffffff24; border-radius: 8px; }
+@media (max-width: 760px) {
+  .appShell { min-height: 100dvh; align-items: stretch; }
+  .sidebar { position: sticky; top: 0; height: 100dvh; min-height: 100dvh; flex: 0 0 64px; width: 64px; padding-top: max(12px, env(safe-area-inset-top)); padding-bottom: max(12px, env(safe-area-inset-bottom)); z-index: 20; }
+  .mainArea { min-width: 0; width: calc(100% - 64px); }
+  .pageWrap { min-width: 0; overflow-wrap: anywhere; }
+  .topbar { position: sticky; top: 0; z-index: 10; }
+}
+@media (max-width: 420px) {
+  .sidebar { flex-basis: 54px; width: 54px; min-width: 54px; }
+  .mainArea { width: calc(100% - 54px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sessionSpinner { animation: none; }
+}
