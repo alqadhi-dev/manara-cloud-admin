@@ -16,6 +16,10 @@ try {
   await client.query("SELECT pg_advisory_lock(hashtext('manara_cloud_admin_schema_migrations'))");
   const applied = await client.query("SELECT version, checksum FROM public.schema_migrations ORDER BY version");
   const appliedByVersion = new Map(applied.rows.map(row => [row.version, row.checksum]));
+  const repositoryVersions = new Set(files.map(file => file.slice(0, 4)));
+  for (const version of appliedByVersion.keys()) {
+    if (!repositoryVersions.has(version)) throw new Error(`Applied migration ${version} is missing from the repository.`);
+  }
   for (const file of files) {
     const version = file.slice(0, 4);
     const name = file.slice(5, -4);
