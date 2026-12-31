@@ -13,8 +13,8 @@ export async function GET(req: Request) {
   try {
     await assertAdminSchema("platform_usage_logs");
     const url = new URL(req.url);
-    const instanceId = url.searchParams.get("instance_id") || "";
-    const eventType = url.searchParams.get("event_type") || "";
+    const instanceId = url.searchParams.get("instance_id") || null;
+    const eventType = url.searchParams.get("event_type") || null;
     const rawLimit = Number(url.searchParams.get("limit") || 50);
     const limit = Number.isFinite(rawLimit) ? Math.min(100, Math.max(1, Math.trunc(rawLimit))) : 50;
 
@@ -27,8 +27,8 @@ export async function GET(req: Request) {
              l.app_version, l.session_id, l.occurred_at, l.received_at
       FROM public.platform_usage_logs l
       JOIN public.platform_app_instances i ON i.id = l.instance_id
-      WHERE (${instanceId} = '' OR l.instance_id = ${instanceId}::uuid)
-        AND (${eventType} = '' OR l.event_type = ${eventType})
+      WHERE (${instanceId}::uuid IS NULL OR l.instance_id = ${instanceId}::uuid)
+        AND (${eventType}::text IS NULL OR l.event_type = ${eventType})
       ORDER BY l.occurred_at DESC
       LIMIT ${limit}
     `;
