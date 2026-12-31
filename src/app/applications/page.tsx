@@ -1,5 +1,7 @@
 "use client";
 
+
+import Sidebar from "../components/Sidebar";
 import { FormEvent, useCallback, useEffect, useState } from "react";
 
 type Status = "active" | "pending" | "suspended" | "expired";
@@ -64,17 +66,7 @@ export default function ApplicationsPage(){
  if(authChecking)return <main className="authPage" aria-busy="true"><section className="authCard sessionChecking"><div className="authBrand"><div className="logoMark">M</div><div><b>MANARA</b><small>CLOUD PLATFORM</small></div></div><div className="sessionSpinner"/><p>جارٍ التحقق من جلسة الإدارة…</p></section></main>;
  if(!authenticated)return <main className="authPage"><section className="authCard"><div className="authBrand"><div className="logoMark">M</div><div><b>MANARA</b><small>CLOUD PLATFORM</small></div></div><h2>انتهت جلسة الإدارة</h2><p>يرجى تسجيل الدخول من الصفحة الرئيسية للمتابعة.</p><a className="primary" href="/">العودة لتسجيل الدخول</a></section></main>;
  return <main className="appShell">
-  <aside className="sidebar">
-   <div className="brand"><div className="logoMark">M</div><div><b>MANARA</b><small>CLOUD PLATFORM</small></div></div>
-   <div className="workspace"><div className="workspaceIcon">M</div><div><small>مساحة العمل</small><b>Manara Workspace</b></div></div>
-   <div className="sideLabel">القائمة الرئيسية</div>
-   <a className="sideLink" href="/"><span>▦</span> نظرة عامة</a>
-   <a className="sideLink activeLink" href="/applications" aria-label="التطبيقات والتراخيص" aria-current="page"><span aria-hidden="true">◫</span> التطبيقات والتراخيص</a><a className="sideLink" href="/usage" title="استخدام العملاء" aria-label="استخدام العملاء"><span aria-hidden="true">◉</span>استخدام العملاء</a>
-   <div className="sideLabel second">الإدارة</div>
-   <a className="sideLink" href="/settings"><span>⚙</span> إعدادات المنصة</a>
-   <a className="sideLink" href="/activity"><span>◷</span> سجل النشاط</a>
-   <div className="sidebarBottom"><div className="secureBox"><span className="secureIcon">◈</span><div><b>بيئتك محمية</b><small>اتصال آمن بقاعدة البيانات</small></div><i/></div><div className="profile"><div className="avatar">A</div><div className="profileInfo"><b>مدير المنصة</b><small>{email}</small></div></div></div>
-  </aside>
+  <Sidebar activePath="/applications" />
   <section className="mainArea">
    <header className="topbar"><div className="crumb"><a href="/">مساحة العمل</a><b>/</b><strong>التطبيقات والتراخيص</strong></div><div className="topActions"><span className="live"><i/> النظام يعمل</span><button className="iconButton" aria-label="تحديث" onClick={()=>void refresh()}>↻</button><div className="topAvatar">A</div></div></header>
    <div className="pageWrap">
