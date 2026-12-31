@@ -1,7 +1,7 @@
 "use client";
 
 
-import Sidebar from "../components/Sidebar";
+import Sidebar from "../../components/Sidebar";
 import { FormEvent, useCallback, useEffect, useState } from "react";
 
 type Status = "active" | "pending" | "suspended" | "expired";
