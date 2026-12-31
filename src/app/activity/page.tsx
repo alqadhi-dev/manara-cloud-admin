@@ -1,6 +1,6 @@
 "use client";
 
-import Sidebar from "../components/Sidebar";
+import Sidebar from "../../components/Sidebar";
 import { useEffect,useState } from "react";
 type Entry={id:string;actor_email:string;action:string;target_instance_id:string|null;target_tenant_name:string|null;details:Record<string,unknown>;created_at:string};
 const labels:Record<string,string>={update_license:"تعديل ترخيص",update_policy:"تعديل سياسة تحديث"};
