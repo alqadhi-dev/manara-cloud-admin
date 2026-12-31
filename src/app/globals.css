@@ -436,3 +436,20 @@ tbody tr { transition:background .15s ease; }
 @media (max-width: 390px) {
   .sidebar > .sideNav > .sideLink { font-size: 8px !important; letter-spacing: -.15px; }
 }
+
+
+/* Compact mobile bottom navigation */
+.mobileBottomNav { display: none; }
+@media (max-width: 760px) {
+  .sidebar { position: fixed !important; inset-inline: 0 !important; inset-block: auto 0 !important; z-index: 1000 !important; display: block !important; width: 100% !important; min-width: 0 !important; max-width: none !important; height: auto !important; min-height: 0 !important; flex: none !important; box-sizing: border-box !important; padding: 7px 6px calc(7px + env(safe-area-inset-bottom)) !important; background: #172033 !important; border: 0 !important; border-top: 1px solid #29364e !important; box-shadow: 0 -8px 24px rgba(15,23,42,.14) !important; }
+  .sidebar > .brand, .sidebar > .workspace, .sidebar > .sideLabel, .sidebar > .sideNav, .sidebar > .sidebarBottom { display: none !important; }
+  .sidebar > .mobileBottomNav { display: grid !important; grid-template-columns: repeat(5,minmax(0,1fr)) !important; align-items: stretch !important; gap: 3px !important; width: 100% !important; margin: 0 !important; }
+  .mobileNavLink, .mobileNavLink:link, .mobileNavLink:visited { display: flex !important; min-width: 0 !important; min-height: 58px !important; padding: 6px 2px !important; box-sizing: border-box !important; flex-direction: column !important; align-items: center !important; justify-content: center !important; gap: 4px !important; border: 0 !important; border-radius: 9px !important; background: transparent !important; color: #aab6ca !important; font-size: clamp(9px,2.7vw,11px) !important; font-weight: 500 !important; line-height: 1.2 !important; text-align: center !important; text-decoration: none !important; white-space: nowrap !important; overflow: hidden !important; }
+  .mobileNavLink > span:first-child { display: block !important; width: auto !important; font-size: 20px !important; line-height: 1 !important; color: inherit !important; }
+  .mobileNavLink > span:last-child { display: block !important; max-width: 100% !important; overflow: hidden !important; text-overflow: ellipsis !important; text-decoration: none !important; }
+  .mobileNavLink.activeLink, .mobileNavLink.activeLink:visited { color: #a9baff !important; background: rgba(93,119,220,.18) !important; box-shadow: inset 0 -2px 0 #7895ff !important; }
+  .mobileNavLink:focus-visible { outline: 2px solid #91a8ff !important; outline-offset: -2px !important; }
+  .mainArea { width: 100% !important; min-width: 0 !important; }
+  .appShell { padding-bottom: calc(76px + env(safe-area-inset-bottom)) !important; }
+}
+@media (max-width: 380px) { .mobileNavLink { min-height: 56px !important; font-size: 9px !important; } .mobileNavLink > span:first-child { font-size: 18px !important; } }
