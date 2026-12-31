@@ -17,25 +17,18 @@ const adminLinks = [
   { href: "/activity", label: "سجل النشاط", icon: "◷" },
 ] as const;
 
+const mobileLinks = [
+  { href: "/", label: "الرئيسية", fullLabel: "نظرة عامة", icon: "▦" },
+  { href: "/applications", label: "التراخيص", fullLabel: "التطبيقات والتراخيص", icon: "◫" },
+  { href: "/usage", label: "الاستخدام", fullLabel: "استخدام العملاء", icon: "◉" },
+  { href: "/settings", label: "الإعدادات", fullLabel: "إعدادات المنصة", icon: "⚙" },
+  { href: "/activity", label: "النشاط", fullLabel: "سجل النشاط", icon: "◷" },
+] as const;
+
 export default function Sidebar({ activePath, email, onLogout }: SidebarProps) {
   const renderLink = (item: (typeof primaryLinks)[number] | (typeof adminLinks)[number]) => {
     const active = activePath === item.href;
-    const mobileLinks = [
-    { href: "/", label: "الرئيسية", fullLabel: "نظرة عامة", icon: "▦" },
-    { href: "/applications", label: "التراخيص", fullLabel: "التطبيقات والتراخيص", icon: "◫" },
-    { href: "/usage", label: "الاستخدام", fullLabel: "استخدام العملاء", icon: "◉" },
-    { href: "/settings", label: "الإعدادات", fullLabel: "إعدادات المنصة", icon: "⚙" },
-    { href: "/activity", label: "النشاط", fullLabel: "سجل النشاط", icon: "◷" },
-  ] as const;
-
-  const mobileLinks = [
-    { href: "/", label: "الرئيسية", fullLabel: "نظرة عامة", icon: "▦" },
-    { href: "/applications", label: "التراخيص", fullLabel: "التطبيقات والتراخيص", icon: "◫" },
-    { href: "/usage", label: "الاستخدام", fullLabel: "استخدام العملاء", icon: "◉" },
-    { href: "/settings", label: "الإعدادات", fullLabel: "إعدادات المنصة", icon: "⚙" },
-    { href: "/activity", label: "النشاط", fullLabel: "سجل النشاط", icon: "◷" },
-  ] as const;
-  return (
+    return (
       <a
         key={item.href}
         className={`sideLink${active ? " activeLink" : ""}`}
@@ -61,8 +54,16 @@ export default function Sidebar({ activePath, email, onLogout }: SidebarProps) {
         {mobileLinks.map((item) => {
           const active = activePath === item.href;
           return (
-            <a key={item.href} className={`mobileNavLink${active ? " activeLink" : ""}`} href={item.href} aria-label={item.fullLabel} aria-current={active ? "page" : undefined} title={item.fullLabel}>
-              <span aria-hidden="true">{item.icon}</span><span>{item.label}</span>
+            <a
+              key={item.href}
+              className={`mobileNavLink${active ? " activeLink" : ""}`}
+              href={item.href}
+              aria-label={item.fullLabel}
+              aria-current={active ? "page" : undefined}
+              title={item.fullLabel}
+            >
+              <span aria-hidden="true">{item.icon}</span>
+              <span>{item.label}</span>
             </a>
           );
         })}
