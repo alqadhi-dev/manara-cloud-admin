@@ -279,3 +279,40 @@ tbody tr { transition:background .15s ease; }
 }
 @media (min-width:761px) { .pageWrap { padding-top:34px; } .tablePanel,.panel,.metricCard { border-radius:14px; } }
 @media (prefers-reduced-motion:reduce) { button,a,input,select,textarea,.sideLink,tbody tr { transition:none!important; } }
+
+/* Dedicated applications page: structured desktop table and mobile record cards */
+.applicationsPage { margin-top: 8px; }
+.applicationsPage .tablePanel { overflow: hidden; }
+.applicationsTable { width: 100%; border-collapse: separate; border-spacing: 0; }
+.applicationsTable th { padding: 15px 13px; color: #7b8799; background: #f8faff; font-size: 12px; font-weight: 700; text-align: right; white-space: nowrap; }
+.applicationsTable td { padding: 15px 13px; border-top: 1px solid #edf0f5; vertical-align: middle; }
+.applicationsTable tbody tr:hover { background: #fafbff; }
+.applicationsTable .clientCell { min-width: 170px; }
+.applicationsTable .clientCell b { display: block; color: #25334a; font-size: 13px; }
+.applicationsTable .clientCell small { display: block; color: #8994a5; font-size: 11px; margin-top: 4px; }
+.applicationCards { display: none; }
+.applicationMeta { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; padding: 14px 0; }
+.applicationMeta > div { min-width: 0; display: grid; gap: 5px; }
+.applicationMeta small { color: #8b96a7; font-size: 11px; }
+.applicationMeta b { color: #26344a; font-size: 12px; overflow-wrap: anywhere; }
+.applicationCard { background: #fff; border: 1px solid #e9edf4; border-radius: 13px; padding: 14px; }
+.applicationCardHead { display:flex; align-items:center; justify-content:space-between; gap:10px; }
+.applicationCardHead .clientCell { min-width:0; }
+.applicationCardHead .clientCell > div:last-child { min-width:0; }
+.applicationCardHead .clientCell b,.applicationCardHead .clientCell small { overflow-wrap:anywhere; }
+.applicationManage { width:100%; min-height:44px; display:flex; align-items:center; justify-content:center; gap:8px; }
+.applicationsPage .tableToolbar { align-items:center; }
+@media (max-width:760px) {
+ .applicationsPage .tableScroll { overflow:visible; }
+ .applicationsPage .applicationsTable { display:none; }
+ .applicationsPage .applicationCards { display:grid; grid-template-columns:minmax(0,1fr); gap:10px; padding:10px; }
+ .applicationsPage .tableToolbar { padding:12px; }
+ .applicationsPage .sectionHead { margin-bottom:12px; }
+ .applicationsPage .applicationCard { box-shadow:0 3px 12px rgba(24,36,58,.035); }
+ .applicationsPage .applicationCardHead .statusPill { flex:0 0 auto; }
+}
+@media (min-width:761px) {
+ .applicationsPage .applicationCards { display:none; }
+ .applicationsPage .tableScroll { overflow-x:auto; }
+ .applicationsPage .applicationsTable { min-width:900px; }
+}
