@@ -230,3 +230,52 @@ button, a { -webkit-tap-highlight-color: transparent; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
+
+/* UI/UX refinement: hierarchy, interaction feedback, readability and accessibility */
+:root { --surface:#fff; --surface-soft:#f8faff; --focus:#8aa4ff; --shadow-card:0 8px 26px rgba(24,36,58,.045); }
+body { color:#1b2940; }
+button,a,input,select,textarea { transition:border-color .18s ease,background-color .18s ease,box-shadow .18s ease,color .18s ease,transform .18s ease; }
+button:disabled { cursor:not-allowed; }
+button:not(:disabled):active { transform:translateY(1px); }
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible { outline:3px solid rgba(91,122,226,.38);outline-offset:2px; }
+.metricCard,.panel,.tablePanel,.authCard { box-shadow:var(--shadow-card); }
+.metricCard:hover,.panel:hover { border-color:#dce4f3; }
+.sideLink { min-height:42px;transition:background .18s ease,color .18s ease; }
+.sideLink:hover:not(.activeLink) { background:#ffffff0d;color:#fff; }
+.iconButton:hover,.tableRefresh:hover { background:#f3f6ff;color:var(--blue);border-color:#dce5ff; }
+.refreshBtn:hover,.cancelBtn:hover { background:#f5f7fc;border-color:#dce4f3; }
+.primary { min-height:42px; }
+.primary:hover:not(:disabled) { filter:brightness(1.04);box-shadow:0 8px 18px #4568df35; }
+.field:focus-within,.searchBox:focus-within { border-color:#91a7ef;box-shadow:0 0 0 3px rgba(69,104,223,.09); }
+.field input:focus-visible,.searchBox input:focus-visible { outline:none; }
+.panel label { line-height:1.55; }
+.panel input:not([type="checkbox"]):focus,.panel select:focus,.panel textarea:focus,.detailSection>input:focus,.detailSection>select:focus { border-color:#91a7ef;box-shadow:0 0 0 3px rgba(69,104,223,.09);outline:none; }
+.tableScroll { scrollbar-color:#c7d1e3 #f6f8fb;scrollbar-width:thin; }
+.tableScroll::-webkit-scrollbar { height:7px; }
+.tableScroll::-webkit-scrollbar-thumb { background:#c7d1e3;border-radius:10px; }
+.tableScroll::-webkit-scrollbar-track { background:#f6f8fb; }
+tbody tr { transition:background .15s ease; }
+.rowAction { min-height:34px;padding-inline:9px;border-radius:6px; }
+.rowAction:hover { background:#f1f4ff; }
+.statusPill { white-space:nowrap; }
+.errorBanner,.successBanner { line-height:1.7;overflow-wrap:anywhere; }
+.authCard { border-radius:20px; }
+.authSubmit { min-height:48px; }
+.drawerTop { position:sticky;top:0;z-index:3;background:#fff;padding-bottom:10px; }
+.detailDrawer { overscroll-behavior:contain; }
+.closeBtn:hover { background:#e9eef8;color:#334b8d; }
+@media (max-width:760px) {
+ .metricCard,.panel,.tablePanel { box-shadow:0 4px 16px rgba(24,36,58,.035); }
+ .sidebar>.sideLink { min-height:52px; }
+ .sidebar>.sideLink:active { background:#ffffff18; }
+ .topbar { box-shadow:0 2px 9px rgba(24,36,58,.025); }
+ .pageWrap { padding-top:17px; }
+ .panel { padding:14px; }
+ .tablePanel { border-radius:13px; }
+ .activityCard { box-shadow:0 3px 12px rgba(24,36,58,.035); }
+ .detailDrawer { border-radius:18px 18px 0 0; }
+ .drawerActions .primary,.drawerActions .cancelBtn { min-height:44px; }
+ .authCard { box-shadow:0 18px 55px rgba(24,36,58,.09); }
+}
+@media (min-width:761px) { .pageWrap { padding-top:34px; } .tablePanel,.panel,.metricCard { border-radius:14px; } }
+@media (prefers-reduced-motion:reduce) { button,a,input,select,textarea,.sideLink,tbody tr { transition:none!important; } }
