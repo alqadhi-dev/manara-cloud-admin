@@ -53,7 +53,19 @@ export default function Home() {
 
   useEffect(() => {
     let active = true;
-    fetch("/api/auth/session", { cache: "no-store", credentials: "same-origin" })
+    const controller = new AbortController();
+    const watchdog = window.setTimeout(() => {
+      if (active) {
+        controller.abort();
+        setError("استغرق التحقق من الجلسة وقتًا أطول من المتوقع. يمكنك تسجيل الدخول مجددًا.");
+        setAuthChecking(false);
+      }
+    }, 8000);
+    fetch("/api/auth/session", {
+      cache: "no-store",
+      credentials: "same-origin",
+      signal: controller.signal,
+    })
       .then(async response => {
         if (!active) return;
         if (response.ok) {
@@ -64,9 +76,20 @@ export default function Home() {
           }
         }
       })
-      .catch(() => {})
-      .finally(() => { if (active) setAuthChecking(false); });
-    return () => { active = false; };
+      .catch(() => {
+        if (active && !controller.signal.aborted) {
+          setError("تعذر التحقق من جلسة الإدارة. تحقق من الاتصال ثم حاول مجددًا.");
+        }
+      })
+      .finally(() => {
+        window.clearTimeout(watchdog);
+        if (active) setAuthChecking(false);
+      });
+    return () => {
+      active = false;
+      window.clearTimeout(watchdog);
+      controller.abort();
+    };
   }, []);
 
   useEffect(() => { if (authenticated) void refresh(); }, [authenticated, status, refresh]);
