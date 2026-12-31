@@ -408,3 +408,31 @@ tbody tr { transition:background .15s ease; }
   .sidebar > .sideLink[aria-current="page"]::after { inset-inline-start: auto; inset-inline-end: 7px; top: 7px; width: 6px; height: 6px; border-radius: 50%; }
   .sidebar > .sideLink { min-height: 56px; }
 }
+
+
+/* Shared sidebar structure: consistent grouping and responsive navigation */
+.sideNav { display: grid; gap: 5px; }
+.sideNav > .sideLink { width: 100%; }
+.sideLinkLabel { min-width: 0; }
+.sidebar > .brand { text-decoration: none; }
+@media (max-width: 760px) {
+  .sidebar { display: flex; }
+  .sidebar > .sideNav { display: flex; flex: 1 1 0; min-width: 0; align-items: stretch; justify-content: space-between; gap: 2px; }
+  .sidebar > .sideNav > .sideLink {
+    flex: 1 1 0; width: auto; min-width: 0; min-height: 56px;
+    margin: 0; padding: 7px 1px; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 3px;
+    white-space: normal; text-align: center; overflow-wrap: anywhere;
+    font-size: clamp(8px, 2.25vw, 10px) !important;
+  }
+  .sidebar > .sideNav > .sideLink > span:first-child { display: block; width: auto; font-size: 19px; line-height: 1.2; }
+  .sidebar > .sideNav > .sideLink > .sideLinkLabel { display: block; }
+  .sidebar > .sideNav > .sideLink > i { display: none; }
+  .sidebar > .sideNav > .sideLink[aria-current="page"]::after {
+    content: ""; position: absolute; inset-inline-start: auto; inset-inline-end: 7px;
+    top: 7px; width: 6px; height: 6px; border-radius: 50%; background: #91a8ff;
+  }
+}
+@media (max-width: 390px) {
+  .sidebar > .sideNav > .sideLink { font-size: 8px !important; letter-spacing: -.15px; }
+}
