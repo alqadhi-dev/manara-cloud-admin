@@ -2,6 +2,13 @@
 
 import { useCallback, useEffect, useState } from "react";
 
+type UsageSummary = {
+  totals: { total_events: number; active_applications: number; today_events: number; month_events: number };
+  daily: Array<{ day: string; events: number }>;
+  event_types: Array<{ event_type: string; events: number }>;
+  top_applications: Array<{ instance_id: string; tenant_name: string; events: number; last_event_at: string }>;
+};
+
 type UsageEvent = {
   id: string;
   instance_id: string;
@@ -29,6 +36,7 @@ const eventLabels: Record<string, string> = {
 
 export default function UsagePage() {
   const [items, setItems] = useState<UsageEvent[]>([]);
+  const [summary, setSummary] = useState<UsageSummary | null>(null);
   const [eventType, setEventType] = useState("all");
   const [busy, setBusy] = useState(true);
   const [error, setError] = useState("");
@@ -39,17 +47,19 @@ export default function UsagePage() {
     try {
       const params = new URLSearchParams({ limit: "100" });
       if (eventType !== "all") params.set("event_type", eventType);
-      const response = await fetch("/api/usage?" + params.toString(), {
-        cache: "no-store",
-        credentials: "same-origin",
-      });
-      if (response.status === 401) {
+      const [response, summaryResponse] = await Promise.all([
+        fetch("/api/usage?" + params.toString(), { cache: "no-store", credentials: "same-origin" }),
+        fetch("/api/usage/summary", { cache: "no-store", credentials: "same-origin" }),
+      ]);
+      if (response.status === 401 || summaryResponse.status === 401) {
         window.location.href = "/";
         return;
       }
-      const data = await response.json();
+      const [data, summaryData] = await Promise.all([response.json(), summaryResponse.json()]);
       if (!response.ok) throw new Error(data.error || "تعذر تحميل سجلات الاستخدام");
+      if (!summaryResponse.ok) throw new Error(summaryData.error || "تعذر تحميل ملخص الاستخدام");
       setItems(data.items || []);
+      setSummary(summaryData);
     } catch (e) {
       setError(e instanceof Error ? e.message : "تعذر تحميل سجلات الاستخدام");
     } finally {
@@ -58,12 +68,6 @@ export default function UsagePage() {
   }, [eventType]);
 
   useEffect(() => { void refresh(); }, [refresh]);
-
-  const uniqueClients = new Set(items.map(x => x.instance_id)).size;
-  const eventCounts = items.reduce<Record<string, number>>((acc, item) => {
-    acc[item.event_type] = (acc[item.event_type] || 0) + 1;
-    return acc;
-  }, {});
 
   return (
     <main className="appShell">
@@ -84,9 +88,20 @@ export default function UsagePage() {
           </section>
           {error && <div className="errorBanner" role="alert">{error}</div>}
           <section className="metricGrid">
-            <article className="metricCard totalCard"><div className="metricTop"><span>الأحداث المعروضة</span><span className="metricIcon">◷</span></div><strong>{items.length}</strong><div className="metricFoot">آخر 100 حدث من Neon</div></article>
-            <article className="metricCard"><div className="metricTop"><span>التطبيقات الظاهرة</span><span className="metricIcon greenIcon">◫</span></div><strong>{uniqueClients}</strong><div className="metricFoot">عدد التطبيقات المختلفة ضمن النتائج</div></article>
-            <article className="metricCard"><div className="metricTop"><span>أنواع الأحداث</span><span className="metricIcon amberIcon">⌁</span></div><strong>{Object.keys(eventCounts).length}</strong><div className="metricFoot">أنواع أحداث ظهرت في النتائج</div></article>
+            <article className="metricCard totalCard"><div className="metricTop"><span>إجمالي الأحداث</span><span className="metricIcon">◷</span></div><strong>{summary?.totals.total_events ?? "—"}</strong><div className="metricFoot">كل السجلات في Neon</div></article>
+            <article className="metricCard"><div className="metricTop"><span>أحداث اليوم</span><span className="metricIcon greenIcon">↗</span></div><strong>{summary?.totals.today_events ?? "—"}</strong><div className="metricFoot">من بداية اليوم</div></article>
+            <article className="metricCard"><div className="metricTop"><span>أحداث هذا الشهر</span><span className="metricIcon amberIcon">▦</span></div><strong>{summary?.totals.month_events ?? "—"}</strong><div className="metricFoot">من بداية الشهر</div></article>
+            <article className="metricCard"><div className="metricTop"><span>التطبيقات المسجلة بالنشاط</span><span className="metricIcon greenIcon">◫</span></div><strong>{summary?.totals.active_applications ?? "—"}</strong><div className="metricFoot">تطبيقات لديها أحداث مسجلة</div></article>
+          </section>
+          <section className="insightGrid">
+            <article className="panel">
+              <div className="panelHead"><div><h2>النشاط اليومي</h2><p>عدد الأحداث في آخر 14 يومًا — من Neon</p></div></div>
+              {!summary?.daily.length ? <div className="tableState">لا توجد بيانات يومية بعد.</div> : <div className="tableScroll"><table><thead><tr><th>اليوم</th><th>عدد الأحداث</th></tr></thead><tbody>{summary.daily.map(x=><tr key={x.day}><td>{new Date(x.day+"T00:00:00").toLocaleDateString("ar")}</td><td><b>{x.events}</b></td></tr>)}</tbody></table></div>}
+            </article>
+            <article className="panel">
+              <div className="panelHead"><div><h2>أكثر التطبيقات نشاطًا</h2><p>آخر 30 يومًا</p></div></div>
+              {!summary?.top_applications.length ? <div className="tableState">لا توجد تطبيقات نشطة في الفترة المحددة.</div> : <div className="tableScroll"><table><thead><tr><th>العميل</th><th>الأحداث</th></tr></thead><tbody>{summary.top_applications.map(x=><tr key={x.instance_id}><td>{x.tenant_name}</td><td><b>{x.events}</b></td></tr>)}</tbody></table></div>}
+            </article>
           </section>
           <section className="panel">
             <div className="panelHead">
