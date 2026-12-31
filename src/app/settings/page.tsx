@@ -1,6 +1,6 @@
 "use client";
 
-import Sidebar from "../components/Sidebar";
+import Sidebar from "../../components/Sidebar";
 import { useEffect, useState } from "react";
 type Policy={id:string;channel:string;latest_version:string;minimum_version:string;mandatory:boolean;notes:string|null;rollout_percent:number;is_active:boolean};
 export default function SettingsPage(){
