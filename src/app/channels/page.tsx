@@ -72,8 +72,8 @@ export default function ChannelsPage() {
         <section className="welcome"><div><div className="eyebrow">CHANNEL MANAGEMENT</div><h1>روابط <em>القنوات.</em></h1><p>إدارة روابط البث والشعارات والتصنيفات وحالة ظهور القنوات.</p></div><button className="refreshBtn" onClick={()=>{reset();document.getElementById("channel-editor")?.scrollIntoView({behavior:"smooth"})}}>＋　إضافة قناة</button></section>
         {error&&<div className="errorBanner" role="alert">{error}</div>}
         {notice&&<div className="successBanner" role="status">{notice}</div>}
-        <section className="statsGrid">
-          <article className="statCard"><small>إجمالي القنوات</small><strong>{items.length}</strong><span>كل القنوات المسجلة</span></article>
+        <section className="metricGrid">
+          <article className="metricCard"><small>إجمالي القنوات</small><strong>{items.length}</strong><span>كل القنوات المسجلة</span></article>
           <article className="statCard"><small>القنوات المفعّلة</small><strong>{active}</strong><span>متاحة حسب إعداداتها</span></article>
           <article className="statCard"><small>القنوات المعطّلة</small><strong>{items.length-active}</strong><span>غير مفعّلة حالياً</span></article>
         </section>
