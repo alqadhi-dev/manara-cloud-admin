@@ -498,7 +498,7 @@ tbody tr { transition:background .15s ease; }
  .channelActions { flex-wrap:wrap; gap:5px; }
  .channelUrl { max-width:190px; }
  .channelEditor .drawerActions > button { flex:1 1 0; }
- .sidebar > .mobileBottomNav { grid-template-columns:repeat(7,minmax(0,1fr)) !important; }
+ .sidebar > .mobileBottomNav { grid-template-columns:repeat(6,minmax(0,1fr)) !important; }
  .mobileNavLink { font-size:clamp(8px,2.3vw,10px) !important; }
 }
 
