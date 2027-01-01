@@ -1,7 +1,7 @@
 "use client";
 
 type SidebarProps = {
-  activePath: "/" | "/applications" | "/usage" | "/channels" | "/settings" | "/activity";
+  activePath: "/" | "/applications" | "/usage" | "/channels" | "/stream-health" | "/settings" | "/activity";
   email?: string;
   onLogout?: () => void;
 };
@@ -10,6 +10,7 @@ const primaryLinks = [
   { href: "/", label: "نظرة عامة", icon: "▦" },
   { href: "/applications", label: "التطبيقات والتراخيص", icon: "◫" },
   { href: "/usage", label: "استخدام العملاء", icon: "◉" },
+  { href: "/stream-health", label: "مراقبة البث", icon: "◉" },
   { href: "/channels", label: "روابط القنوات", icon: "▤" },
 ] as const;
 
@@ -22,6 +23,7 @@ const mobileLinks = [
   { href: "/", label: "الرئيسية", fullLabel: "نظرة عامة", icon: "▦" },
   { href: "/applications", label: "التراخيص", fullLabel: "التطبيقات والتراخيص", icon: "◫" },
   { href: "/usage", label: "الاستخدام", fullLabel: "استخدام العملاء", icon: "◉" },
+  { href: "/stream-health", label: "البث", fullLabel: "مراقبة البث والاتصال", icon: "◉" },
   { href: "/channels", label: "القنوات", fullLabel: "إدارة روابط القنوات", icon: "▤" },
   { href: "/settings", label: "الإعدادات", fullLabel: "إعدادات المنصة", icon: "⚙" },
   { href: "/activity", label: "النشاط", fullLabel: "سجل النشاط", icon: "◷" },
