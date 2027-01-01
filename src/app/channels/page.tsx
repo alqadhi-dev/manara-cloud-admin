@@ -1,112 +1,60 @@
 "use client";
 
 import Sidebar from "../../components/Sidebar";
-import { FormEvent, useCallback, useEffect, useState } from "react";
+import { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
 
 type Channel = { id:string; name:string; url:string; logo_url:string|null; category:string|null; headers:Record<string,string>; is_active:boolean; sort_order:number; transfer_limit_bytes:number; created_at:string; updated_at:string };
 const blank = { name:"", url:"", logo_url:"", category:"", headers:"{}", is_active:true, sort_order:100, transfer_limit_bytes:0 };
 type Draft = typeof blank;
+const moneyBytes=(n:number)=>n===0?"غير محدود":n>=1024**3?(n/1024**3).toFixed(1)+" GB":n>=1024**2?(n/1024**2).toFixed(0)+" MB":n+" B";
 
 export default function ChannelsPage() {
-  const [items,setItems] = useState<Channel[]>([]);
-  const [draft,setDraft] = useState<Draft>(blank);
-  const [editing,setEditing] = useState<string|null>(null);
-  const [search,setSearch] = useState("");
-  const [filter,setFilter] = useState("all");
-  const [busy,setBusy] = useState(false);
-  const [loading,setLoading] = useState(true);
-  const [error,setError] = useState("");
-  const [notice,setNotice] = useState("");
-
-  const refresh = useCallback(async () => {
-    setLoading(true); setError("");
-    try {
-      const r = await fetch("/api/channels",{cache:"no-store",credentials:"same-origin"});
-      if (r.status===401) { window.location.href="/"; return; }
-      const d = await r.json(); if (!r.ok) throw new Error(d.error || "تعذر تحميل القنوات");
-      setItems(d.items || []);
-    } catch(e) { setError(e instanceof Error ? e.message : "تعذر تحميل القنوات"); }
-    finally { setLoading(false); }
-  },[]);
-  useEffect(()=>{void refresh()},[refresh]);
-
-  function startEdit(x:Channel) {
-    setEditing(x.id);
-    setDraft({name:x.name,url:x.url,logo_url:x.logo_url||"",category:x.category||"",headers:JSON.stringify(x.headers||{},null,2),is_active:x.is_active,sort_order:x.sort_order,transfer_limit_bytes:Number(x.transfer_limit_bytes||0)});
-    setError(""); setNotice("");
-    document.getElementById("channel-editor")?.scrollIntoView({behavior:"smooth",block:"start"});
-  }
-  function reset() { setEditing(null); setDraft(blank); }
-  async function save(e:FormEvent<HTMLFormElement>) {
-    e.preventDefault(); setBusy(true); setError(""); setNotice("");
-    try {
-      let headers:unknown;
-      try { headers=JSON.parse(draft.headers || "{}"); } catch { throw new Error("صيغة Headers غير صحيحة؛ أدخل JSON صالحاً."); }
-      if (!headers || typeof headers!=="object" || Array.isArray(headers)) throw new Error("يجب أن تكون Headers كائن JSON.");
-      const payload={...draft,logo_url:draft.logo_url.trim()||null,category:draft.category.trim()||null,headers,sort_order:Number(draft.sort_order),transfer_limit_bytes:Number(draft.transfer_limit_bytes)};
-      const r=await fetch(editing?"/api/channels/"+editing:"/api/channels",{method:editing?"PATCH":"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload),credentials:"same-origin"});
-      const d=await r.json(); if(!r.ok) throw new Error(d.error||"تعذر حفظ القناة");
-      setNotice(editing?"تم تحديث القناة بنجاح.":"تمت إضافة القناة بنجاح."); reset(); await refresh();
-    } catch(e) { setError(e instanceof Error?e.message:"تعذر حفظ القناة"); }
-    finally { setBusy(false); }
-  }
-  async function remove(x:Channel) {
-    if(!window.confirm("هل تريد حذف القناة «"+x.name+"» نهائياً؟")) return;
-    setBusy(true);setError("");setNotice("");
-    try { const r=await fetch("/api/channels/"+x.id,{method:"DELETE",credentials:"same-origin"});const d=await r.json();if(!r.ok)throw new Error(d.error||"تعذر الحذف");setNotice("تم حذف القناة.");if(editing===x.id)reset();await refresh(); }
-    catch(e){setError(e instanceof Error?e.message:"تعذر حذف القناة")}finally{setBusy(false)}
-  }
-  async function toggle(x:Channel) {
-    setBusy(true);setError("");setNotice("");
-    try { const r=await fetch("/api/channels/"+x.id,{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({...x,is_active:!x.is_active,transfer_limit_bytes:Number(x.transfer_limit_bytes||0)}),credentials:"same-origin"});const d=await r.json();if(!r.ok)throw new Error(d.error||"تعذر تغيير الحالة");setItems(old=>old.map(c=>c.id===x.id?d.item:c));setNotice(x.is_active?"تم تعطيل القناة.":"تم تفعيل القناة."); }
-    catch(e){setError(e instanceof Error?e.message:"تعذر تغيير الحالة")}finally{setBusy(false)}
-  }
-  const visible=items.filter(x=>(filter==="all"||(filter==="active"&&x.is_active)||(filter==="inactive"&&!x.is_active))&&[x.name,x.url,x.category||""].join(" ").toLowerCase().includes(search.toLowerCase()));
-  const active=items.filter(x=>x.is_active).length;
-
-  return <main className="appShell">
-    <Sidebar activePath="/channels" />
-    <section className="mainArea">
-      <header className="topbar"><div className="crumb"><a href="/">مساحة العمل</a><b>/</b><strong>إدارة القنوات</strong></div><div className="topActions"><span className="live"><i/> النظام يعمل</span><button className="iconButton" aria-label="تحديث" onClick={()=>void refresh()}>↻</button><div className="topAvatar">A</div></div></header>
-      <div className="pageWrap">
-        <section className="welcome"><div><div className="eyebrow">CHANNEL MANAGEMENT</div><h1>روابط <em>القنوات.</em></h1><p>إدارة روابط البث والشعارات والتصنيفات وحالة ظهور القنوات.</p></div><button className="refreshBtn" onClick={()=>{reset();document.getElementById("channel-editor")?.scrollIntoView({behavior:"smooth"})}}>＋　إضافة قناة</button></section>
-        {error&&<div className="errorBanner" role="alert">{error}</div>}
-        {notice&&<div className="successBanner" role="status">{notice}</div>}
-        <section className="metricGrid">
-          <article className="metricCard"><small>إجمالي القنوات</small><strong>{items.length}</strong><span>كل القنوات المسجلة</span></article>
-          <article className="statCard"><small>القنوات المفعّلة</small><strong>{active}</strong><span>متاحة حسب إعداداتها</span></article>
-          <article className="statCard"><small>القنوات المعطّلة</small><strong>{items.length-active}</strong><span>غير مفعّلة حالياً</span></article>
-        </section>
-        <section className="appsSection applicationsPage">
-          <div className="sectionHead"><div><h2>سجل القنوات</h2><p>يمكنك تعديل الرابط أو تعطيل القناة أو حذفها.</p></div><div className="countPill"><b>{visible.length}</b> قناة</div></div>
-          <div className="tablePanel">
-            <div className="tableToolbar"><div className="searchBox"><span>⌕</span><input aria-label="البحث عن قناة" placeholder="ابحث باسم القناة أو الرابط أو التصنيف…" value={search} onChange={e=>setSearch(e.target.value)}/></div><div className="filterGroup"><select aria-label="تصفية القنوات" value={filter} onChange={e=>setFilter(e.target.value)}><option value="all">كل القنوات</option><option value="active">المفعّلة</option><option value="inactive">المعطّلة</option></select><button className="tableRefresh" aria-label="تحديث الجدول" onClick={()=>void refresh()}>↻</button></div></div>
-            <div className="tableScroll"><table className="applicationsTable"><thead><tr><th>القناة</th><th>رابط البث</th><th>التصنيف</th><th>الترتيب</th><th>الحالة</th><th>الإجراءات</th></tr></thead><tbody>
-              {visible.map(x=><tr key={x.id}><td><div className="clientCell">{x.logo_url?<img src={x.logo_url} alt="" className="channelLogo"/>:<div className="clientAvatar">{x.name.slice(0,1)}</div>}<div><b>{x.name}</b><small>{x.id.slice(0,8)}</small></div></div></td><td><a className="channelUrl" href={x.url} target="_blank" rel="noreferrer" title={x.url}>{x.url}</a></td><td>{x.category||"—"}</td><td>{x.sort_order}</td><td><span className={"statusPill "+(x.is_active?"active":"suspended")}><i/>{x.is_active?"مفعّلة":"معطّلة"}</span></td><td><div className="channelActions"><button className="rowAction" disabled={busy} onClick={()=>startEdit(x)}>تعديل</button><button className="rowAction" disabled={busy} onClick={()=>void toggle(x)}>{x.is_active?"تعطيل":"تفعيل"}</button><button className="rowAction dangerAction" disabled={busy} onClick={()=>void remove(x)}>حذف</button></div></td></tr>)}
-            </tbody></table>
-            {loading&&<div className="tableState">جارٍ تحميل القنوات…</div>}
-            {!loading&&!visible.length&&<div className="tableState"><div>⌕</div><b>لا توجد قنوات</b><span>أضف قناة جديدة أو غيّر عوامل البحث.</span></div>}
-            </div><div className="tableFoot"><span>الترتيب حسب الرقم ثم الاسم</span><span>مزامنة مباشرة مع Neon <i/></span></div>
-          </div>
-        </section>
-        <section className="panel channelEditor" id="channel-editor">
-          <div className="panelHead"><div><h2>{editing?"تعديل بيانات القناة":"إضافة قناة جديدة"}</h2><p>أدخل بيانات القناة. يقبل النظام روابط HTTP و HTTPS فقط.</p></div>{editing&&<button className="cancelBtn" type="button" onClick={reset}>إلغاء التعديل</button>}</div>
-          <form onSubmit={save}>
-            <div className="channelFormGrid">
-              <label>اسم القناة<input required maxLength={120} value={draft.name} onChange={e=>setDraft({...draft,name:e.target.value})} placeholder="مثال: قناة الأخبار"/></label>
-              <label>التصنيف<input maxLength={80} value={draft.category} onChange={e=>setDraft({...draft,category:e.target.value})} placeholder="مثال: أخبار"/></label>
-              <label className="wideField">رابط البث<input required type="url" maxLength={2048} value={draft.url} onChange={e=>setDraft({...draft,url:e.target.value})} placeholder="https://example.com/stream.m3u8"/></label>
-              <label className="wideField">رابط الشعار (اختياري)<input type="url" maxLength={2048} value={draft.logo_url} onChange={e=>setDraft({...draft,logo_url:e.target.value})} placeholder="https://example.com/logo.png"/></label>
-              <label>ترتيب الظهور<input type="number" min="0" max="100000" value={draft.sort_order} onChange={e=>setDraft({...draft,sort_order:Number(e.target.value)})}/></label>
-              <label>حد النقل بالبايت (0 = دون حد)<input type="number" min="0" value={draft.transfer_limit_bytes} onChange={e=>setDraft({...draft,transfer_limit_bytes:Number(e.target.value)})}/></label>
-              <label className="wideField">HTTP Headers بصيغة JSON<textarea rows={4} value={draft.headers} onChange={e=>setDraft({...draft,headers:e.target.value})} spellCheck={false}/></label>
-            </div>
-            <label className="featureItem channelActiveToggle"><span>القناة مفعّلة ومتاحة للتطبيقات</span><input type="checkbox" checked={draft.is_active} onChange={e=>setDraft({...draft,is_active:e.target.checked})}/></label>
-            <div className="drawerActions"><button className="primary" disabled={busy}>{busy?"جارٍ الحفظ…":editing?"حفظ التعديلات":"إضافة القناة"}</button><button className="cancelBtn" type="button" onClick={reset}>إعادة تعيين</button></div>
-          </form>
-        </section>
-        <footer className="footer"><span>© 2026 MANARA CLOUD. جميع الحقوق محفوظة.</span><span>BUILT FOR CLARITY ✦</span></footer>
-      </div>
-    </section>
-  </main>;
+ const [items,setItems]=useState<Channel[]>([]),[draft,setDraft]=useState<Draft>(blank),[editing,setEditing]=useState<string|null>(null);
+ const [search,setSearch]=useState(""),[filter,setFilter]=useState("all"),[category,setCategory]=useState("all");
+ const [busy,setBusy]=useState(false),[loading,setLoading]=useState(true),[error,setError]=useState(""),[notice,setNotice]=useState("");
+ const refresh=useCallback(async()=>{setLoading(true);setError("");try{const r=await fetch("/api/channels",{cache:"no-store",credentials:"same-origin"});if(r.status===401){window.location.href="/";return}const d=await r.json();if(!r.ok)throw new Error(d.error||"تعذر تحميل القنوات");setItems(d.items||[])}catch(e){setError(e instanceof Error?e.message:"تعذر تحميل القنوات")}finally{setLoading(false)}},[]);
+ useEffect(()=>{void refresh()},[refresh]);
+ const categories=useMemo(()=>{const map=new Map<string,Channel[]>();for(const x of items){const key=x.category?.trim()||"غير مصنّف";map.set(key,[...(map.get(key)||[]),x])}return [...map.entries()].sort((a,b)=>a[0].localeCompare(b[0],"ar"))},[items]);
+ const visibleGroups=categories.map(([name,rows])=>({name,rows:rows.filter(x=>(category==="all"||category===name)&&(filter==="all"||(filter==="active"&&x.is_active)||(filter==="inactive"&&!x.is_active))&&[x.name,x.url,name].join(" ").toLowerCase().includes(search.toLowerCase()))})).filter(g=>g.rows.length);
+ const active=items.filter(x=>x.is_active).length, inactive=items.length-active;
+ function startEdit(x:Channel){setEditing(x.id);setDraft({name:x.name,url:x.url,logo_url:x.logo_url||"",category:x.category||"",headers:JSON.stringify(x.headers||{},null,2),is_active:x.is_active,sort_order:x.sort_order,transfer_limit_bytes:Number(x.transfer_limit_bytes||0)});setError("");setNotice("");document.getElementById("channel-editor")?.scrollIntoView({behavior:"smooth",block:"start"})}
+ function reset(){setEditing(null);setDraft(blank)}
+ async function save(e:FormEvent<HTMLFormElement>){e.preventDefault();setBusy(true);setError("");setNotice("");try{let headers:unknown;try{headers=JSON.parse(draft.headers||"{}")}catch{throw new Error("صيغة Headers غير صحيحة؛ أدخل JSON صالحاً.")}if(!headers||typeof headers!=="object"||Array.isArray(headers))throw new Error("يجب أن تكون Headers كائن JSON.");const payload={...draft,logo_url:draft.logo_url.trim()||null,category:draft.category.trim()||null,headers,sort_order:Number(draft.sort_order),transfer_limit_bytes:Number(draft.transfer_limit_bytes)};const r=await fetch(editing?"/api/channels/"+editing:"/api/channels",{method:editing?"PATCH":"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload),credentials:"same-origin"});const d=await r.json();if(!r.ok)throw new Error(d.error||"تعذر حفظ القناة");setNotice(editing?"تم تحديث القناة بنجاح.":"تمت إضافة القناة بنجاح.");reset();await refresh()}catch(e){setError(e instanceof Error?e.message:"تعذر حفظ القناة")}finally{setBusy(false)}}
+ async function remove(x:Channel){if(!window.confirm("هل تريد حذف القناة «"+x.name+"» نهائياً؟"))return;setBusy(true);setError("");setNotice("");try{const r=await fetch("/api/channels/"+x.id,{method:"DELETE",credentials:"same-origin"});const d=await r.json();if(!r.ok)throw new Error(d.error||"تعذر الحذف");setNotice("تم حذف القناة.");if(editing===x.id)reset();await refresh()}catch(e){setError(e instanceof Error?e.message:"تعذر حذف القناة")}finally{setBusy(false)}}
+ async function toggle(x:Channel){setBusy(true);setError("");setNotice("");try{const r=await fetch("/api/channels/"+x.id,{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({...x,is_active:!x.is_active,transfer_limit_bytes:Number(x.transfer_limit_bytes||0)}),credentials:"same-origin"});const d=await r.json();if(!r.ok)throw new Error(d.error||"تعذر تغيير الحالة");setItems(old=>old.map(c=>c.id===x.id?d.item:c));setNotice(x.is_active?"تم تعطيل القناة.":"تم تفعيل القناة.")}catch(e){setError(e instanceof Error?e.message:"تعذر تغيير الحالة")}finally{setBusy(false)}}
+ return <main className="appShell"><Sidebar activePath="/channels"/><section className="mainArea">
+ <header className="topbar"><div className="crumb"><a href="/">مساحة العمل</a><b>/</b><strong>إدارة القنوات</strong></div><div className="topActions"><span className="live"><i/> النظام يعمل</span><button className="iconButton" aria-label="تحديث" onClick={()=>void refresh()}>↻</button><div className="topAvatar">A</div></div></header>
+ <div className="pageWrap channelsPage">
+  <section className="channelHero"><div className="channelHeroGlow"/><div className="channelHeroContent"><div className="eyebrow"><i/> CONTENT & STREAM CONTROL</div><h1>مكتبة القنوات<span>.</span></h1><p>تحكّم مركزي بروابط البث، المجموعات، الظهور، وترتيب القنوات في تطبيقات منارة.</p><div className="channelHeroMeta"><span>● متصل بقاعدة البيانات</span><span>آخر تحديث عند الطلب</span></div></div><button className="channelAddButton" onClick={()=>{reset();document.getElementById("channel-editor")?.scrollIntoView({behavior:"smooth"})}}><b>＋</b> إضافة قناة جديدة</button></section>
+  {error&&<div className="errorBanner" role="alert">{error}</div>}{notice&&<div className="successBanner" role="status">{notice}</div>}
+  <section className="channelStats">
+   <article><span className="channelStatIcon">▤</span><div><small>إجمالي القنوات</small><strong>{items.length}</strong><em>قناة مسجلة</em></div></article>
+   <article><span className="channelStatIcon active">◉</span><div><small>قنوات مفعّلة</small><strong>{active}</strong><em>متاحة في التطبيق</em></div></article>
+   <article><span className="channelStatIcon muted">◌</span><div><small>قنوات معطّلة</small><strong>{inactive}</strong><em>مخفية حالياً</em></div></article>
+   <article><span className="channelStatIcon groups">▦</span><div><small>المجموعات</small><strong>{categories.length}</strong><em>تصنيفات القنوات</em></div></article>
+  </section>
+  <section className="channelLibrary">
+   <div className="channelSectionHead"><div><span className="eyebrow">YOUR CONTENT LIBRARY</span><h2>القنوات حسب المجموعة</h2><p>يتم تجميع القنوات وفق قيمة التصنيف المحفوظة في قاعدة البيانات.</p></div><span className="channelTotal">{items.length} قناة</span></div>
+   <div className="channelGroupFilters"><button className={category==="all"?"selected":""} onClick={()=>setCategory("all")}>كل المجموعات <b>{items.length}</b></button>{categories.map(([name,rows])=><button key={name} className={category===name?"selected":""} onClick={()=>setCategory(category===name?"all":name)}>{name}<b>{rows.length}</b></button>)}</div>
+   <div className="channelToolbar"><label className="channelSearch"><span>⌕</span><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="ابحث عن قناة أو رابط بث…" aria-label="البحث في القنوات"/></label><div className="channelFilter"><span>الحالة</span><select value={filter} onChange={e=>setFilter(e.target.value)} aria-label="تصفية الحالة"><option value="all">الكل</option><option value="active">مفعّلة</option><option value="inactive">معطّلة</option></select></div></div>
+   {loading?<div className="channelEmpty">جارٍ تحميل مكتبة القنوات…</div>:!visibleGroups.length?<div className="channelEmpty"><b>لا توجد نتائج مطابقة</b><span>جرّب تغيير البحث أو المجموعة أو الحالة.</span></div>:<div className="channelGroups">{visibleGroups.map(group=><section className="channelGroup" key={group.name}>
+    <div className="channelGroupHead"><div className="groupBadge">▦</div><div className="groupTitle"><h3>{group.name}</h3><span>{group.rows.length} قناة ضمن المجموعة</span></div><div className="groupMetrics"><span><i className="dotOn"/> {group.rows.filter(x=>x.is_active).length} مفعّلة</span><span><i className="dotOff"/> {group.rows.filter(x=>!x.is_active).length} معطّلة</span></div></div>
+    <div className="channelTableWrap"><table className="channelTable"><thead><tr><th>القناة</th><th>رابط البث</th><th>الترتيب</th><th>حد النقل</th><th>الحالة</th><th>إدارة</th></tr></thead><tbody>{group.rows.sort((a,b)=>a.sort_order-b.sort_order||a.name.localeCompare(b.name)).map(x=><tr key={x.id}><td><div className="channelIdentity">{x.logo_url?<img src={x.logo_url} alt="" loading="lazy"/>:<span className="channelInitial">{x.name.slice(0,1)}</span>}<div><b>{x.name}</b><small>{x.id.slice(0,8)}</small></div></div></td><td><a className="channelStreamLink" href={x.url} target="_blank" rel="noreferrer" title={x.url}><span>{x.url}</span> ↗</a></td><td><span className="orderPill">#{x.sort_order}</span></td><td>{moneyBytes(Number(x.transfer_limit_bytes||0))}</td><td><button className={"channelStatus "+(x.is_active?"on":"off")} disabled={busy} onClick={()=>void toggle(x)}><i/>{x.is_active?"مفعّلة":"معطّلة"}<span>⌄</span></button></td><td><div className="channelRowActions"><button onClick={()=>startEdit(x)} disabled={busy} aria-label={"تعديل "+x.name} title="تعديل">✎</button><button onClick={()=>void remove(x)} disabled={busy} className="delete" aria-label={"حذف "+x.name} title="حذف">⌫</button></div></td></tr>)}</tbody></table>
+     <div className="channelMobileRows">{group.rows.map(x=><article key={x.id} className="channelMobileCard"><div className="channelMobileTop"><div className="channelIdentity">{x.logo_url?<img src={x.logo_url} alt="" loading="lazy"/>:<span className="channelInitial">{x.name.slice(0,1)}</span>}<div><b>{x.name}</b><small>{group.name} · ترتيب {x.sort_order}</small></div></div><button className={"channelStatus "+(x.is_active?"on":"off")} disabled={busy} onClick={()=>void toggle(x)}><i/>{x.is_active?"مفعّلة":"معطّلة"}</button></div><a className="channelStreamLink mobile" href={x.url} target="_blank" rel="noreferrer">{x.url} ↗</a><div className="channelMobileFoot"><span>حد النقل: {moneyBytes(Number(x.transfer_limit_bytes||0))}</span><div className="channelRowActions"><button onClick={()=>startEdit(x)} disabled={busy}>تعديل</button><button onClick={()=>void remove(x)} disabled={busy} className="delete">حذف</button></div></div></article>)}</div>
+    </div>
+   </section>)}</div>}
+  </section>
+  <section className="channelEditor panel" id="channel-editor"><div className="channelSectionHead"><div><span className="eyebrow">CHANNEL CONFIGURATION</span><h2>{editing?"تعديل القناة":"إضافة قناة إلى المكتبة"}</h2><p>تُحفظ البيانات مباشرة في Neon، وتظهر ضمن المجموعة المحددة.</p></div>{editing&&<button className="cancelBtn" type="button" onClick={reset}>إلغاء التعديل</button>}</div>
+   <form onSubmit={save}><div className="channelFormGrid">
+    <label>اسم القناة<input required maxLength={120} value={draft.name} onChange={e=>setDraft({...draft,name:e.target.value})} placeholder="مثال: قناة الأخبار"/></label>
+    <label>المجموعة / التصنيف<input list="channel-categories" maxLength={80} value={draft.category} onChange={e=>setDraft({...draft,category:e.target.value})} placeholder="اختر مجموعة أو اكتب جديدة"/><datalist id="channel-categories">{categories.map(([name])=><option key={name} value={name}/>)}</datalist></label>
+    <label className="wideField">رابط البث<input required type="url" maxLength={2048} value={draft.url} onChange={e=>setDraft({...draft,url:e.target.value})} placeholder="https://example.com/stream.m3u8"/></label>
+    <label className="wideField">رابط الشعار <small>اختياري</small><input type="url" maxLength={2048} value={draft.logo_url} onChange={e=>setDraft({...draft,logo_url:e.target.value})} placeholder="https://example.com/logo.png"/></label>
+    <label>ترتيب الظهور<input type="number" min="0" max="100000" value={draft.sort_order} onChange={e=>setDraft({...draft,sort_order:Number(e.target.value)})}/></label>
+    <label>حد نقل البيانات بالبايت<input type="number" min="0" value={draft.transfer_limit_bytes} onChange={e=>setDraft({...draft,transfer_limit_bytes:Number(e.target.value)})}/></label>
+    <label className="wideField">HTTP Headers <small>JSON اختياري للمصادر التي تتطلب ترويسات</small><textarea rows={4} value={draft.headers} onChange={e=>setDraft({...draft,headers:e.target.value})} spellCheck={false}/></label>
+   </div><label className="channelEnable"><span><b>تفعيل القناة</b><small>ستكون القناة متاحة للتطبيقات عند تفعيلها.</small></span><input type="checkbox" checked={draft.is_active} onChange={e=>setDraft({...draft,is_active:e.target.checked})}/></label><div className="channelFormActions"><button className="primary" disabled={busy}>{busy?"جارٍ الحفظ…":editing?"حفظ التعديلات":"إضافة القناة"}</button><button className="cancelBtn" type="button" onClick={reset}>إعادة تعيين</button></div></form>
+  </section>
+  <footer className="footer"><span>© 2026 MANARA CLOUD. جميع الحقوق محفوظة.</span><span>BUILT FOR CLARITY ✦</span></footer>
+ </div></section></main>;
 }
