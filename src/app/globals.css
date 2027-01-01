@@ -475,3 +475,29 @@ tbody tr { transition:background .15s ease; }
   .applicationsPage .applicationCards { display: none !important; }
   .applicationsPage .applicationsTable { display: table !important; }
 }
+
+
+/* Channel management */
+.channelUrl { display:block; max-width:260px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; direction:ltr; text-align:left; color:var(--muted); font-size:11px; }
+.channelLogo { width:38px; height:38px; object-fit:contain; border-radius:9px; background:#f3f5f9; border:1px solid var(--line); }
+.channelActions { display:flex; align-items:center; gap:8px; white-space:nowrap; }
+.dangerAction { color:#c24141 !important; }
+.channelEditor { margin-top:22px; scroll-margin-top:24px; }
+.channelFormGrid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; margin:18px 0; }
+.channelFormGrid label,.channelEditor form > label:not(.featureItem) { display:flex; flex-direction:column; gap:7px; color:var(--muted); font-size:12px; font-weight:600; min-width:0; }
+.channelFormGrid input,.channelFormGrid textarea,.channelEditor form > label textarea { width:100%; min-width:0; box-sizing:border-box; border:1px solid var(--line); border-radius:9px; padding:11px 12px; background:#fff; color:var(--ink); font:inherit; outline:none; }
+.channelFormGrid input:focus,.channelFormGrid textarea:focus { border-color:#91a8ff; box-shadow:0 0 0 3px rgba(91,120,220,.12); }
+.channelFormGrid textarea { direction:ltr; text-align:left; font-family:ui-monospace,monospace; }
+.wideField { grid-column:1/-1; }
+.channelActiveToggle { margin:8px 0 16px; }
+.channelEditor .drawerActions { justify-content:flex-start; }
+.channelEditor .drawerActions .primary { min-width:160px; }
+@media (max-width:760px) {
+ .channelFormGrid { grid-template-columns:minmax(0,1fr); gap:12px; }
+ .wideField { grid-column:auto; }
+ .channelActions { flex-wrap:wrap; gap:5px; }
+ .channelUrl { max-width:190px; }
+ .channelEditor .drawerActions > button { flex:1 1 0; }
+ .sidebar > .mobileBottomNav { grid-template-columns:repeat(6,minmax(0,1fr)) !important; }
+ .mobileNavLink { font-size:clamp(8px,2.3vw,10px) !important; }
+}
